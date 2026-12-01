@@ -87,8 +87,8 @@ export class SaveStore {
     }
   }
 
-  isStageUnlocked(stageId: number): boolean {
-    return this.data.unlockAllDev || stageId <= this.data.highestUnlocked;
+  isStageUnlocked(stageId: number, allowDevBypass = false): boolean {
+    return (allowDevBypass && this.data.unlockAllDev) || stageId <= this.data.highestUnlocked;
   }
 
   getRecord(stageId: number): StageRecord {

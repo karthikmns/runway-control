@@ -57,7 +57,7 @@
         </button>
       </div>
 
-      <div class="hud-group">
+      <div class="hud-group hud-controls-right">
         <span id="tcas-pill" class="shield-pill" style="display:none;" title="Auto-TCAS Collision Shields Ready">
           🛡️ <strong id="tcas-val">1</strong>
         </span>
@@ -68,11 +68,13 @@
           <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         </div>
 
-        <button id="btn-speed" type="button" class="hud-btn" title="Simulation Speed (S)">1x</button>
-        <button id="btn-sound" type="button" class="hud-btn" title="Toggle Sound">🔊</button>
-        <button id="btn-pause" type="button" class="hud-btn" title="Pause (P)">⏸</button>
+        <div class="hud-util-pair">
+          <button id="btn-speed" type="button" class="hud-btn" title="Simulation Speed (S)">1x</button>
+          <button id="btn-sound" type="button" class="hud-btn" title="Toggle Sound">🔊</button>
+        </div>
         <button id="btn-strips" type="button" class="hud-btn desktop-only" title="Toggle Flight Strips Sidebar">📋 Strips</button>
         <button id="btn-fullscreen" type="button" class="hud-btn desktop-only" title="Toggle Fullscreen (F)">⛶</button>
+        <button id="btn-pause" type="button" class="hud-btn hud-btn-pause" title="Pause (P)" aria-label="Pause game">⏸</button>
       </div>
     </header>
 
@@ -149,7 +151,7 @@
           <div id="panel-stages" class="tab-panel active">
             <div id="daily-card" class="daily-card">
               <div class="daily-left">
-                <div class="daily-kicker">🔥 DAILY OPS • 2X CREDITS</div>
+                <div id="daily-kicker" class="daily-kicker">🔥 DAILY OPS • 2X CREDITS</div>
                 <div id="daily-title" class="daily-name">Daily Ops</div>
                 <div id="daily-mutators" class="daily-mutators"></div>
               </div>
@@ -158,7 +160,7 @@
 
             <div class="section-row">
               <span class="section-label">12-STAGE CAMPAIGN</span>
-              <button id="btn-unlock-all" type="button" class="mini-btn">🔓 Unlock All</button>
+              <button id="btn-unlock-all" type="button" class="mini-btn" style="display:none;">🔓 Unlock All</button>
             </div>
             <div id="stage-grid" class="stage-grid"></div>
           </div>

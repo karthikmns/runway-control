@@ -834,58 +834,90 @@ export function getTodayDateKey(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function buildDailyChallengeStage(dateKey = getTodayDateKey()): StageDef {
+export function buildDailyChallengeStage(
+  dateKey = getTodayDateKey(),
+  highestUnlocked = 1
+): StageDef {
   let hash = 2166136261;
   for (let i = 0; i < dateKey.length; i++) {
     hash ^= dateKey.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
   const rng = mulberry32(hash);
-  // Pick a base layout from stages 4..11
-  const templatePool = STAGES.slice(3, 11);
+
+  // Scale Daily Ops cleanly to player progression so beginners aren't hit by 9 stacked hazards
+  const tier: 'CADET' | 'VETERAN' | 'ACE' =
+    highestUnlocked <= 3 ? 'CADET' : highestUnlocked <= 7 ? 'VETERAN' : 'ACE';
+
+  const templatePool =
+    tier === 'CADET'
+      ? STAGES.slice(0, 3) // Stages 1–3: Coral Bay, Palm Lagoon, Twin Pines
+      : tier === 'VETERAN'
+        ? STAGES.slice(3, 7) // Stages 4–7
+        : STAGES.slice(5, 11); // Stages 6–11
+
   const base = templatePool[Math.floor(rng() * templatePool.length)];
 
-  const mutatorPool: { label: string; apply: (f: StageDef['features']) => void }[] = [
+  const cadetMutators: { label: string; apply: (f: StageDef['features']) => void }[] = [
+    { label: '⛽ Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
+    { label: '🔥 Mayday Rescue', apply: (f) => { f.maydayEmergencies = true; } },
+    { label: '🤖 Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
+  ];
+
+  const fullMutators: { label: string; apply: (f: StageDef['features']) => void }[] = [
     { label: '🔥 Mayday Surge', apply: (f) => { f.maydayEmergencies = true; } },
     { label: '🛸 UFO Watch', apply: (f) => { f.ufoEvents = true; } },
     { label: '🤖 Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
-    { label: '⛈️ Thunderheads', apply: (f) => { f.storms = Math.max(2, f.storms ?? 0); } },
+    { label: '⛈️ Storm Cells', apply: (f) => { f.storms = tier === 'ACE' ? 2 : 1; } },
     { label: '💨 Crosswind Flips', apply: (f) => { f.windShifts = true; } },
     { label: '🌙 Twilight Blackout', apply: (f) => { f.dayToNight = true; } },
     { label: '⛽ Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
   ];
 
-  // Shuffle mutators deterministically & pick 3
-  const shuffled = [...mutatorPool];
+  const mutatorSource = tier === 'CADET' ? cadetMutators : fullMutators;
+  const mutatorCount = tier === 'CADET' ? 1 : tier === 'VETERAN' ? 2 : 3;
+
+  const shuffled = [...mutatorSource];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const picked = shuffled.slice(0, 3);
+  const picked = shuffled.slice(0, mutatorCount);
+
+  // Start from clean structural features only (don't stack all base stage hazards on top)
   const features: StageDef['features'] = {
-    ...base.features,
+    colorMatching: base.features.colorMatching,
+    movingCarrier: base.features.movingCarrier,
+    heavyCargo: base.features.heavyCargo,
     bonusLifeStreak: true,
     vipJets: true,
   };
   for (const m of picked) m.apply(features);
 
-  const dailyTarget = Math.max(20, Math.min(30, base.targetLandings));
+  const dailyTarget = tier === 'CADET' ? 14 : tier === 'VETERAN' ? 20 : 24;
+  const maxAirborne = tier === 'CADET' ? 5 : tier === 'VETERAN' ? 6 : 7;
+  const tierHint =
+    tier === 'CADET'
+      ? 'Cadet Tier (scales up as you unlock Stage 4+)'
+      : tier === 'VETERAN'
+        ? 'Veteran Tier'
+        : 'Ace Tier';
 
   return {
     ...base,
     id: 999,
     name: `Daily Ops • ${base.name}`,
-    subtitle: `${dateKey} • 2x ATC Credits`,
+    subtitle: `${dateKey} • ${tierHint} • 2x Credits`,
     difficulty: 'DAILY OPS',
     targetLandings: dailyTarget,
-    targetLaunches: features.outboundTakeoffs ? 5 : undefined,
-    maxAirborne: Math.min(8, base.maxAirborne + 1),
-    spawnIntervalMin: Math.max(2.6, base.spawnIntervalMin - 0.35),
-    spawnIntervalMax: Math.max(4.6, base.spawnIntervalMax - 0.5),
+    targetLaunches: undefined,
+    maxAirborne,
+    spawnIntervalMin: Math.max(tier === 'CADET' ? 3.8 : 2.8, base.spawnIntervalMin - 0.15),
+    spawnIntervalMax: Math.max(tier === 'CADET' ? 6.8 : 5.0, base.spawnIntervalMax - 0.25),
     features,
     isDaily: true,
     dailyDateKey: dateKey,
     dailyMutators: picked.map((p) => p.label),
-    tip: `Daily Challenge (${picked.map((p) => p.label).join(' + ')}). Complete for 2x Credits & Daily Streak!`,
+    tip: `Daily ${tier} Challenge (${picked.map((p) => p.label).join(' + ')}). Complete for 2x Credits & Daily Streak!`,
   };
 }

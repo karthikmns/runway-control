@@ -117,6 +117,7 @@ async function bootstrap() {
     panelStages: $<HTMLElement>('panel-stages'),
     panelUpgrades: $<HTMLElement>('panel-upgrades'),
     panelStats: $<HTMLElement>('panel-stats'),
+    dailyKicker: $<HTMLElement>('daily-kicker'),
     dailyTitle: $<HTMLElement>('daily-title'),
     dailyMutators: $<HTMLElement>('daily-mutators'),
     btnPlayDaily: $<HTMLButtonElement>('btn-play-daily'),
@@ -195,16 +196,31 @@ async function bootstrap() {
     dom.panelStats.classList.toggle('active', tab === 'stats');
   };
 
+  const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
+
   const renderHub = () => {
     dom.totalStarsLabel.textContent = `★ ${store.totalStars()} / ${STAGES.length * 3} Stars • 🪙 ${store.data.credits} Credits`;
     dom.upgradeCreditsVal.textContent = `🪙 ${store.data.credits}`;
-    dom.btnUnlockAll.textContent = store.data.unlockAllDev ? '🔒 Lock Progress' : '🔓 Unlock All';
+    if (isDevMode) {
+      dom.btnUnlockAll.style.display = 'inline-block';
+      dom.btnUnlockAll.textContent = store.data.unlockAllDev ? '🔒 Lock Progress' : '🔓 Unlock All';
+    } else {
+      dom.btnUnlockAll.style.display = 'none';
+    }
 
-    // Daily Ops card
+    // Daily Ops card (scaled to player's highest unlocked stage)
     const todayKey = getTodayDateKey();
-    const dailyStage = buildDailyChallengeStage(todayKey);
+    const highestUnlocked = store.data.highestUnlocked;
+    const dailyStage = buildDailyChallengeStage(todayKey, highestUnlocked);
     const clearedToday = store.isDailyCleared(todayKey);
     const dailyBest = store.getDailyBest(todayKey);
+    const tierTag =
+      highestUnlocked <= 3
+        ? 'CADET TIER • SCALES AFTER STAGE 3'
+        : highestUnlocked <= 7
+          ? 'VETERAN TIER'
+          : 'ACE TIER';
+    dom.dailyKicker.textContent = `🔥 DAILY OPS • ${tierTag} • 2X CREDITS`;
     dom.dailyTitle.textContent = `${dailyStage.name}${clearedToday ? ' ✓' : ''}`;
     dom.dailyMutators.textContent = `${dailyStage.dailyMutators?.join(' • ') ?? ''}${
       dailyBest > 0 ? ` • Best ${dailyBest}` : ''
@@ -214,7 +230,7 @@ async function bootstrap() {
     // 12 Stages Grid
     dom.stageGrid.innerHTML = '';
     for (const st of STAGES) {
-      const unlocked = store.isStageUnlocked(st.id);
+      const unlocked = store.isStageUnlocked(st.id, isDevMode);
       const rec = store.getRecord(st.id);
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -592,7 +608,7 @@ async function bootstrap() {
   dom.tabStats.addEventListener('click', () => setHubTab('stats'));
 
   dom.btnPlayDaily.addEventListener('click', () => {
-    const daily = buildDailyChallengeStage(getTodayDateKey());
+    const daily = buildDailyChallengeStage(getTodayDateKey(), store.data.highestUnlocked);
     engine.loadStage(daily, false);
     showIntro(daily);
   });
@@ -608,6 +624,7 @@ async function bootstrap() {
   });
 
   dom.btnUnlockAll.addEventListener('click', () => {
+    if (!isDevMode) return;
     store.toggleUnlockAll();
     renderHub();
   });
