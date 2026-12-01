@@ -145,6 +145,7 @@ export class RunwayGameEngine {
   lastTapPlaneId: string | null = null;
   lastTapTime = 0;
   dragMovedDist = 0;
+  lastMismatchHintTime = 0;
 
   // Spawn & loop bookkeeping
   spawnTimer = 1.6;
@@ -225,6 +226,7 @@ export class RunwayGameEngine {
     this.endlessMode = false;
     this.isPaused = false;
     this.isPerkDraftOpen = false;
+    this.gameSpeed = 1;
     this.isGameOver = false;
     this.isStageCleared = false;
     this.hasStarted = startNow;
@@ -951,6 +953,32 @@ export class RunwayGameEngine {
         return;
       }
 
+      // If dragging into an incompatible runway/pad, give clear color-match feedback (rate-limited)
+      if (Date.now() - this.lastMismatchHintTime > 1200) {
+        for (const z of this.zones) {
+          if (plane.canLandOn(z)) continue;
+          const hitWrong =
+            z.kind === 'helipad'
+              ? Math.hypot(pt.x - z.cx, pt.y - z.cy) <= z.gateHalfW + 4
+              : (() => {
+                  const loc = z.worldToLocal(pt.x, pt.y);
+                  return (
+                    loc.along >= -z.gateLen * 0.8 &&
+                    loc.along <= z.length * 0.35 &&
+                    Math.abs(loc.across) <= z.gateHalfW
+                  );
+                })();
+          if (hitWrong) {
+            this.lastMismatchHintTime = Date.now();
+            const needed = ZONE_PALETTE[plane.spec.padColor].label;
+            audio.playMismatch();
+            this.particles.spawnFloatingText(pt.x, pt.y - 22, `USE ${needed}`, '#f59e0b');
+            this.setATC(`${plane.id} (${plane.spec.name}) needs ${needed} landing zone!`);
+            break;
+          }
+        }
+      }
+
       plane.path.push(pt);
       if (plane.path.length >= 3) {
         const len = plane.path.length;
@@ -1209,6 +1237,8 @@ export class RunwayGameEngine {
     if (this.landings === this.nextPerkLandingMilestone && !this.isStageCleared) {
       this.nextPerkLandingMilestone = this.endlessMode ? this.landings + 15 : 99999;
       this.isPerkDraftOpen = true;
+      this.isDragging = false;
+      this.highlightedZoneId = null;
       this.slowMoActive = false;
       const perks = pickTacticalPerks(
         this.lives,
@@ -1285,6 +1315,7 @@ export class RunwayGameEngine {
       eventBannerTone: this.eventBannerTone,
       slowMoCharge: this.slowMoCharge,
       slowMoActive: this.slowMoActive,
+      gameSpeed: this.gameSpeed,
       empCooldownRatio: Math.max(0, Math.min(1, this.empCooldown / this.empCooldownMax)),
       tcasShields: this.tcasShields,
       selectedPlaneId: this.selectedPlane ? this.selectedPlane.id : null,

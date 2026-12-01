@@ -1271,9 +1271,29 @@ canvas#gameCanvas {
     gap: 8px;
   }
 
+  .hud-util-pair .hud-btn {
+    min-width: 40px;
+    height: 38px;
+    font-size: 12.5px;
+    justify-content: center;
+  }
+
   .hud-btn-pause {
     min-width: 46px;
     min-height: 44px;
     margin-left: auto;
   }
+
+  .tac-btn,
+  .emp-chip {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+}
+
+.perk-card.tap-guarded {
+  opacity: 0.65;
+  pointer-events: none;
 }

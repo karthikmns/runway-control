@@ -128,6 +128,12 @@ async function bootstrap() {
     statsGrid: $<HTMLElement>('stats-grid'),
     btnToggleHaptics: $<HTMLButtonElement>('btn-toggle-haptics'),
 
+    pauseModal: $<HTMLElement>('pause-modal'),
+    pauseStageSub: $<HTMLElement>('pause-stage-sub'),
+    btnResumePause: $<HTMLButtonElement>('btn-resume-pause'),
+    btnRestartPause: $<HTMLButtonElement>('btn-restart-pause'),
+    btnPauseMap: $<HTMLButtonElement>('btn-pause-map'),
+
     perkModal: $<HTMLElement>('perk-modal'),
     perkGrid: $<HTMLElement>('perk-grid'),
 
@@ -160,6 +166,7 @@ async function bootstrap() {
   const closeAllModals = () => {
     dom.introModal.classList.remove('active');
     dom.hubModal.classList.remove('active');
+    dom.pauseModal.classList.remove('active');
     dom.perkModal.classList.remove('active');
     dom.clearModal.classList.remove('active');
     dom.gameoverModal.classList.remove('active');
@@ -391,16 +398,23 @@ async function bootstrap() {
     dom.btnOrbit.classList.toggle('active', hud.selectedPlaneOrbiting);
     dom.orbitLabel.textContent = hud.selectedPlaneOrbiting ? 'RESUME' : 'ORBIT';
 
-    // EMP chip state
-    if (hud.empCooldownRatio > 0.01) {
-      dom.empChip.className = 'emp-chip cooling';
-      dom.empLabel.textContent = `EMP ${Math.round((1 - hud.empCooldownRatio) * 100)}%`;
-    } else if (hud.activeHazards > 0) {
-      dom.empChip.className = 'emp-chip alert';
-      dom.empLabel.textContent = `TAP INTRUDER (${hud.activeHazards})`;
-    } else {
-      dom.empChip.className = 'emp-chip';
-      dom.empLabel.textContent = 'EMP READY';
+    // Sync speed button from engine truth
+    dom.btnSpeed.textContent = `${hud.gameSpeed}x`;
+
+    // EMP chip state (hidden on stages with no drones or UFOs)
+    const hasEmpTargets = Boolean(hud.stage.features.rogueDrones || hud.stage.features.ufoEvents);
+    dom.empChip.style.display = hasEmpTargets ? 'inline-flex' : 'none';
+    if (hasEmpTargets) {
+      if (hud.empCooldownRatio > 0.01) {
+        dom.empChip.className = 'emp-chip cooling';
+        dom.empLabel.textContent = `EMP ${Math.round((1 - hud.empCooldownRatio) * 100)}%`;
+      } else if (hud.activeHazards > 0) {
+        dom.empChip.className = 'emp-chip alert';
+        dom.empLabel.textContent = `TAP INTRUDER (${hud.activeHazards})`;
+      } else {
+        dom.empChip.className = 'emp-chip';
+        dom.empLabel.textContent = 'EMP READY';
+      }
     }
 
     // Desktop Flight Strips Sidebar (only rendered when visible on desktop >= 980px)
@@ -528,11 +542,13 @@ async function bootstrap() {
 
   const showPerkDraft = (perks: TacticalPerkDef[]) => {
     closeAllModals();
+    const openedAt = Date.now();
     dom.perkGrid.innerHTML = '';
+    const cards: HTMLButtonElement[] = [];
     for (const p of perks) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'perk-card';
+      card.className = 'perk-card tap-guarded';
       card.innerHTML = `
         <div class="perk-top">
           <span class="perk-ico">${p.icon}</span>
@@ -542,12 +558,17 @@ async function bootstrap() {
         <div class="perk-desc">${p.description}</div>
       `;
       card.addEventListener('click', () => {
+        if (Date.now() - openedAt < 450) return;
         closeAllModals();
         engine.applyTacticalPerk(p.id);
       });
+      cards.push(card);
       dom.perkGrid.appendChild(card);
     }
     dom.perkModal.classList.add('active');
+    window.setTimeout(() => {
+      for (const c of cards) c.classList.remove('tap-guarded');
+    }, 450);
   };
 
   const showStageClear = (sum: RunSummary) => {
@@ -673,10 +694,37 @@ async function bootstrap() {
     dom.btnSound.textContent = audio.enabled ? '🔊' : '🔇';
   });
 
+  const syncPauseModal = (paused: boolean) => {
+    dom.btnPause.textContent = paused ? '▶' : '⏸';
+    if (paused && engine.hasStarted && !engine.isGameOver && !engine.isStageCleared && !engine.isPerkDraftOpen) {
+      dom.pauseStageSub.textContent = engine.stage.isDaily
+        ? `${engine.stage.name} • Landings: ${engine.landings}/${engine.stage.targetLandings}`
+        : `Stage ${engine.stage.id}: ${engine.stage.name} • Landings: ${engine.landings}/${engine.stage.targetLandings}`;
+      dom.pauseModal.classList.add('active');
+    } else {
+      dom.pauseModal.classList.remove('active');
+    }
+  };
+
   dom.btnPause.addEventListener('click', () => {
     const paused = engine.togglePause();
-    dom.btnPause.textContent = paused ? '▶' : '⏸';
+    syncPauseModal(paused);
   });
+
+  dom.btnResumePause.addEventListener('click', () => {
+    if (engine.isPaused) {
+      const paused = engine.togglePause();
+      syncPauseModal(paused);
+    }
+  });
+
+  dom.btnRestartPause.addEventListener('click', () => {
+    closeAllModals();
+    dom.btnPause.textContent = '⏸';
+    engine.resetRunState(true);
+  });
+
+  dom.btnPauseMap.addEventListener('click', () => openHub('stages'));
 
   dom.btnSlowmo.addEventListener('click', () => {
     engine.toggleSlowMo();
@@ -711,7 +759,7 @@ async function bootstrap() {
       engine.orbitSelectedOrNearest();
     } else if (e.key === 'p' || e.key === 'P') {
       const paused = engine.togglePause();
-      dom.btnPause.textContent = paused ? '▶' : '⏸';
+      syncPauseModal(paused);
     } else if (e.key === 's' || e.key === 'S') {
       const spd = engine.toggleSpeed();
       dom.btnSpeed.textContent = `${spd}x`;
@@ -734,14 +782,17 @@ async function bootstrap() {
         !engine.isPerkDraftOpen
       ) {
         engine.isPaused = true;
-        dom.btnPause.textContent = '▶';
-        engine.showBanner('⏸ SHIFT PAUSED', 'info');
+        syncPauseModal(true);
       }
     });
 
     void App.addListener('backButton', () => {
       if (dom.hubModal.classList.contains('active')) {
         dom.btnCloseHub.click();
+        return;
+      }
+      if (dom.pauseModal.classList.contains('active')) {
+        dom.btnResumePause.click();
         return;
       }
       if (dom.clearModal.classList.contains('active') || dom.gameoverModal.classList.contains('active')) {
@@ -753,8 +804,7 @@ async function bootstrap() {
       }
       if (engine.hasStarted && !engine.isPaused && !engine.isGameOver && !engine.isStageCleared) {
         engine.isPaused = true;
-        dom.btnPause.textContent = '▶';
-        openHub('stages');
+        syncPauseModal(true);
         return;
       }
       const now = Date.now();

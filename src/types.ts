@@ -229,6 +229,7 @@ export interface HudSnapshot {
   eventBannerTone: 'info' | 'warn' | 'danger' | 'success';
   slowMoCharge: number; // 0..1
   slowMoActive: boolean;
+  gameSpeed: number;
   empCooldownRatio: number; // 0 = ready, 1 = cooling
   tcasShields: number;
   selectedPlaneId: string | null;
