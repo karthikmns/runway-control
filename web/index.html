@@ -22,19 +22,18 @@
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Runway Control — Super ATC</title>
-  <!-- Google Tag Manager (Web only) -->
+  <!-- Google Analytics 4 (Web only) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7EWWMRGFJN"></script>
   <script>
-    if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
       window.dataLayer = window.dataLayer || [];
-      window.gtag = function(){ window.dataLayer.push(arguments); };
-      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-      var gtmScript = document.createElement('script');
-      gtmScript.async = true;
-      gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-595X58PJ';
-      document.head.appendChild(gtmScript);
+      function gtag(){ dataLayer.push(arguments); }
+      window.gtag = gtag;
+      gtag('js', new Date());
+      gtag('config', 'G-7EWWMRGFJN');
     }
   </script>
-  <!-- End Google Tag Manager -->
+  <!-- End Google Analytics 4 -->
 </head>
 <body>
   <div class="app-shell">
