@@ -83,6 +83,7 @@
         <div class="hud-util-pair">
           <button id="btn-speed" type="button" class="hud-btn" title="Simulation Speed (S)">1x</button>
           <button id="btn-sound" type="button" class="hud-btn" title="Toggle Sound">🔊</button>
+          <button id="btn-share" type="button" class="hud-btn" title="Share Runway Control" aria-label="Share game">↗</button>
         </div>
         <button id="btn-strips" type="button" class="hud-btn desktop-only" title="Toggle Flight Strips Sidebar">📋 Strips</button>
         <button id="btn-fullscreen" type="button" class="hud-btn desktop-only" title="Toggle Fullscreen (F)">⛶</button>
@@ -271,7 +272,10 @@
               <button id="btn-endless" type="button" class="secondary-btn">∞ Endless Rush</button>
               <button id="btn-clear-upgrades" type="button" class="secondary-btn">🛠️ Upgrades</button>
             </div>
-            <button id="btn-replay-clear" type="button" class="secondary-btn">Replay Stage</button>
+            <div class="btn-row">
+              <button id="btn-share-clear" type="button" class="secondary-btn">↗ Share Score</button>
+              <button id="btn-replay-clear" type="button" class="secondary-btn">↺ Replay</button>
+            </div>
           </div>
         </div>
       </div>
@@ -305,9 +309,10 @@
           <div class="btn-stack">
             <button id="btn-retry" type="button" class="primary-btn">Retry Shift</button>
             <div class="btn-row">
+              <button id="btn-share-over" type="button" class="secondary-btn">↗ Share Score</button>
               <button id="btn-over-upgrades" type="button" class="secondary-btn">🛠️ Upgrades</button>
-              <button id="btn-over-map" type="button" class="secondary-btn">🗺️ Stages</button>
             </div>
+            <button id="btn-over-map" type="button" class="secondary-btn">🗺️ Stages</button>
           </div>
         </div>
       </div>

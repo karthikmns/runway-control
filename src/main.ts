@@ -83,6 +83,7 @@ async function bootstrap() {
     btnHangar: $<HTMLButtonElement>('btn-hangar'),
     btnSpeed: $<HTMLButtonElement>('btn-speed'),
     btnSound: $<HTMLButtonElement>('btn-sound'),
+    btnShare: $<HTMLButtonElement>('btn-share'),
     btnPause: $<HTMLButtonElement>('btn-pause'),
     btnStrips: $<HTMLButtonElement>('btn-strips'),
     btnFullscreen: $<HTMLButtonElement>('btn-fullscreen'),
@@ -148,6 +149,7 @@ async function bootstrap() {
     btnNextStage: $<HTMLButtonElement>('btn-next-stage'),
     btnEndless: $<HTMLButtonElement>('btn-endless'),
     btnClearUpgrades: $<HTMLButtonElement>('btn-clear-upgrades'),
+    btnShareClear: $<HTMLButtonElement>('btn-share-clear'),
     btnReplayClear: $<HTMLButtonElement>('btn-replay-clear'),
 
     gameoverModal: $<HTMLElement>('gameover-modal'),
@@ -157,6 +159,7 @@ async function bootstrap() {
     overCredits: $<HTMLElement>('over-credits'),
     overStreak: $<HTMLElement>('over-streak'),
     btnRetry: $<HTMLButtonElement>('btn-retry'),
+    btnShareOver: $<HTMLButtonElement>('btn-share-over'),
     btnOverUpgrades: $<HTMLButtonElement>('btn-over-upgrades'),
     btnOverMap: $<HTMLButtonElement>('btn-over-map'),
   };
@@ -571,7 +574,38 @@ async function bootstrap() {
     }, 450);
   };
 
+  let lastSummary: RunSummary | null = null;
+  const SHARE_URL = 'https://runwaycontrolgame.com';
+
+  const triggerShare = async (btn: HTMLButtonElement, text: string, source: string) => {
+    const originalLabel = btn.textContent ?? '↗ Share';
+    const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    if (gtagFn) {
+      gtagFn('event', 'share', { method: 'web_share', content_type: source });
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Runway Control — Super ATC', text, url: SHARE_URL });
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+    const fullText = `${text} ${SHARE_URL}`;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      btn.textContent = btn === dom.btnShare ? '✓' : '✓ Copied!';
+      engine.showBanner('🔗 Link copied — paste to share!', 'success');
+      window.setTimeout(() => {
+        btn.textContent = originalLabel;
+      }, 1800);
+    } catch {
+      window.prompt('Copy link to share:', fullText);
+    }
+  };
+
   const showStageClear = (sum: RunSummary) => {
+    lastSummary = sum;
     closeAllModals();
     dom.clearStars.textContent = '★'.repeat(sum.stars) + '☆'.repeat(3 - sum.stars);
     dom.clearTitle.textContent = sum.stage.isDaily
@@ -593,6 +627,7 @@ async function bootstrap() {
   };
 
   const showGameOver = (sum: RunSummary) => {
+    lastSummary = sum;
     closeAllModals();
     dom.overReason.textContent = sum.reason ?? 'Airspace closed';
     dom.overScore.textContent = String(sum.score);
@@ -610,6 +645,38 @@ async function bootstrap() {
   });
 
   // Button bindings
+  dom.btnShare.addEventListener('click', () => {
+    void triggerShare(
+      dom.btnShare,
+      '✈️ Play Runway Control — 12-stage Air Traffic Control game (free, zero ads):',
+      'hud'
+    );
+  });
+
+  dom.btnShareClear.addEventListener('click', () => {
+    if (!lastSummary) return;
+    const stars = '★'.repeat(lastSummary.stars) + '☆'.repeat(3 - lastSummary.stars);
+    const label = lastSummary.stage.isDaily
+      ? `Daily Ops (${lastSummary.stage.dailyDateKey})`
+      : `Stage ${lastSummary.stage.id} (${lastSummary.stage.name})`;
+    void triggerShare(
+      dom.btnShareClear,
+      `✈️ Runway Control — ${label} Cleared! ${stars} • ${lastSummary.landings} landings • ${lastSummary.score} pts! Beat my score:`,
+      'stage_clear'
+    );
+  });
+
+  dom.btnShareOver.addEventListener('click', () => {
+    if (!lastSummary) return;
+    const label = lastSummary.stage.isDaily
+      ? `Daily Ops`
+      : `Stage ${lastSummary.stage.id} (${lastSummary.stage.name})`;
+    void triggerShare(
+      dom.btnShareOver,
+      `✈️ Runway Control — Landed ${lastSummary.landings} planes (${lastSummary.score} pts) on ${label}! Can you beat me?`,
+      'game_over'
+    );
+  });
   dom.btnStartStage.addEventListener('click', () => {
     closeAllModals();
     dom.btnPause.textContent = '⏸';
