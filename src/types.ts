@@ -173,11 +173,32 @@ export interface SaveData {
   unlockAllDev: boolean;
   soundEnabled: boolean;
   hapticsEnabled: boolean;
+  callsign: string;
   credits: number;
   upgrades: Record<UpgradeId, number>;
   records: Record<number, StageRecord>;
   dailyBestScores: Record<string, number>;
   stats: CareerStats;
+}
+
+export type LeaderboardBoard = 'daily' | 'alltime';
+
+export interface LeaderboardEntry {
+  callsign: string;
+  score: number;
+  landings: number;
+  stageId: number;
+  stageName: string;
+  updatedAt: number;
+}
+
+export interface LeaderboardSubmitResult {
+  ok: boolean;
+  callsign?: string;
+  allTimeRank?: number | null;
+  dailyRank?: number | null;
+  entries?: LeaderboardEntry[];
+  error?: string;
 }
 
 export interface FlightStripItem {

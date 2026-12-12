@@ -154,10 +154,11 @@
             <button id="btn-close-hub" type="button" class="secondary-btn icon-close">✕</button>
           </div>
 
-          <div class="tab-bar" role="tablist">
+          <div class="tab-bar tab-bar-4" role="tablist">
             <button id="tab-stages" type="button" class="tab-btn active" data-tab="stages">🗺️ Missions</button>
+            <button id="tab-ranks" type="button" class="tab-btn" data-tab="ranks">🏆 Ranks</button>
             <button id="tab-upgrades" type="button" class="tab-btn" data-tab="upgrades">🛠️ Upgrades</button>
-            <button id="tab-stats" type="button" class="tab-btn" data-tab="stats">📊 Flight Log</button>
+            <button id="tab-stats" type="button" class="tab-btn" data-tab="stats">📊 Log</button>
           </div>
 
           <!-- Tab 1: Stages + Daily Ops -->
@@ -178,7 +179,25 @@
             <div id="stage-grid" class="stage-grid"></div>
           </div>
 
-          <!-- Tab 2: Tower Upgrades Hangar -->
+          <!-- Tab 2: Global & Daily Ops Leaderboard -->
+          <div id="panel-ranks" class="tab-panel">
+            <div class="lb-controls">
+              <div class="lb-switch">
+                <button id="btn-lb-daily" type="button" class="lb-pill active">🔥 Today's Daily</button>
+                <button id="btn-lb-alltime" type="button" class="lb-pill">👑 All-Time Top 20</button>
+              </div>
+              <button id="btn-lb-refresh" type="button" class="mini-btn" title="Refresh leaderboard">↻</button>
+            </div>
+            <div class="callsign-bar">
+              <label for="input-hub-callsign" class="cs-label">YOUR CALLSIGN</label>
+              <input id="input-hub-callsign" type="text" maxlength="12" placeholder="e.g. MAVERICK" class="cs-input" autocomplete="off" spellcheck="false" />
+              <button id="btn-save-callsign" type="button" class="mini-btn">Save</button>
+            </div>
+            <div id="lb-status" class="lb-status">Loading live rankings...</div>
+            <div id="lb-list" class="lb-list"></div>
+          </div>
+
+          <!-- Tab 3: Tower Upgrades Hangar -->
           <div id="panel-upgrades" class="tab-panel">
             <div class="upgrade-banner">
               <span>Spend 🪙 ATC Credits earned from landings, Maydays & EMP hits on permanent tower gear.</span>
@@ -266,6 +285,12 @@
             </div>
           </div>
 
+          <div class="lb-submit-box">
+            <input id="input-clear-callsign" type="text" maxlength="12" placeholder="Callsign (3–12 chars)" class="cs-input" autocomplete="off" spellcheck="false" />
+            <button id="btn-submit-clear" type="button" class="lb-submit-btn">🏆 Post Score</button>
+          </div>
+          <div id="clear-lb-msg" class="lb-msg"></div>
+
           <div class="btn-stack">
             <button id="btn-next-stage" type="button" class="primary-btn">Next Stage →</button>
             <div class="btn-row">
@@ -305,6 +330,12 @@
               <strong id="over-streak" class="sum-v">0</strong>
             </div>
           </div>
+
+          <div class="lb-submit-box">
+            <input id="input-over-callsign" type="text" maxlength="12" placeholder="Callsign (3–12 chars)" class="cs-input" autocomplete="off" spellcheck="false" />
+            <button id="btn-submit-over" type="button" class="lb-submit-btn">🏆 Post Score</button>
+          </div>
+          <div id="over-lb-msg" class="lb-msg"></div>
 
           <div class="btn-stack">
             <button id="btn-retry" type="button" class="primary-btn">Retry Shift</button>

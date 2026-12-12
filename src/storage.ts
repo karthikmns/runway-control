@@ -12,6 +12,7 @@ function createDefaultSave(): SaveData {
     unlockAllDev: false,
     soundEnabled: true,
     hapticsEnabled: true,
+    callsign: '',
     credits: 120,
     upgrades: { ...DEFAULT_UPGRADES },
     records: {},
@@ -62,6 +63,7 @@ export class SaveStore {
           unlockAllDev: Boolean(parsed.unlockAllDev),
           soundEnabled: parsed.soundEnabled ?? true,
           hapticsEnabled: parsed.hapticsEnabled ?? true,
+          callsign: typeof parsed.callsign === 'string' ? parsed.callsign : '',
           credits: Math.max(0, parsed.credits ?? defaults.credits),
           upgrades: { ...DEFAULT_UPGRADES, ...(parsed.upgrades ?? {}) },
           records: parsed.records ?? {},
@@ -212,6 +214,11 @@ export class SaveStore {
 
   setHapticsEnabled(enabled: boolean): void {
     this.data.hapticsEnabled = enabled;
+    void this.save();
+  }
+
+  setCallsign(callsign: string): void {
+    this.data.callsign = callsign;
     void this.save();
   }
 

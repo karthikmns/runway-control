@@ -5,12 +5,15 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { audio } from './audio';
 import { RunwayGameEngine } from './game';
 import { haptics } from './haptics';
+import { fetchLeaderboard, sanitizeCallsign, submitLeaderboardScore } from './leaderboard';
 import { UPGRADES } from './perks';
 import { STAGES, buildDailyChallengeStage, getTodayDateKey } from './stages';
 import { SaveStore } from './storage';
 import type {
   DifficultyTier,
   HudSnapshot,
+  LeaderboardBoard,
+  LeaderboardEntry,
   RunSummary,
   StageDef,
   TacticalPerkDef,
@@ -113,11 +116,20 @@ async function bootstrap() {
     totalStarsLabel: $<HTMLElement>('total-stars-label'),
     btnCloseHub: $<HTMLButtonElement>('btn-close-hub'),
     tabStages: $<HTMLButtonElement>('tab-stages'),
+    tabRanks: $<HTMLButtonElement>('tab-ranks'),
     tabUpgrades: $<HTMLButtonElement>('tab-upgrades'),
     tabStats: $<HTMLButtonElement>('tab-stats'),
     panelStages: $<HTMLElement>('panel-stages'),
+    panelRanks: $<HTMLElement>('panel-ranks'),
     panelUpgrades: $<HTMLElement>('panel-upgrades'),
     panelStats: $<HTMLElement>('panel-stats'),
+    btnLbDaily: $<HTMLButtonElement>('btn-lb-daily'),
+    btnLbAlltime: $<HTMLButtonElement>('btn-lb-alltime'),
+    btnLbRefresh: $<HTMLButtonElement>('btn-lb-refresh'),
+    inputHubCallsign: $<HTMLInputElement>('input-hub-callsign'),
+    btnSaveCallsign: $<HTMLButtonElement>('btn-save-callsign'),
+    lbStatus: $<HTMLElement>('lb-status'),
+    lbList: $<HTMLElement>('lb-list'),
     dailyKicker: $<HTMLElement>('daily-kicker'),
     dailyTitle: $<HTMLElement>('daily-title'),
     dailyMutators: $<HTMLElement>('daily-mutators'),
@@ -146,6 +158,9 @@ async function bootstrap() {
     clearLandings: $<HTMLElement>('clear-landings'),
     clearCredits: $<HTMLElement>('clear-credits'),
     clearSpecial: $<HTMLElement>('clear-special'),
+    inputClearCallsign: $<HTMLInputElement>('input-clear-callsign'),
+    btnSubmitClear: $<HTMLButtonElement>('btn-submit-clear'),
+    clearLbMsg: $<HTMLElement>('clear-lb-msg'),
     btnNextStage: $<HTMLButtonElement>('btn-next-stage'),
     btnEndless: $<HTMLButtonElement>('btn-endless'),
     btnClearUpgrades: $<HTMLButtonElement>('btn-clear-upgrades'),
@@ -158,6 +173,9 @@ async function bootstrap() {
     overLandings: $<HTMLElement>('over-landings'),
     overCredits: $<HTMLElement>('over-credits'),
     overStreak: $<HTMLElement>('over-streak'),
+    inputOverCallsign: $<HTMLInputElement>('input-over-callsign'),
+    btnSubmitOver: $<HTMLButtonElement>('btn-submit-over'),
+    overLbMsg: $<HTMLElement>('over-lb-msg'),
     btnRetry: $<HTMLButtonElement>('btn-retry'),
     btnShareOver: $<HTMLButtonElement>('btn-share-over'),
     btnOverUpgrades: $<HTMLButtonElement>('btn-over-upgrades'),
@@ -197,13 +215,68 @@ async function bootstrap() {
     dom.introModal.classList.add('active');
   };
 
-  const setHubTab = (tab: 'stages' | 'upgrades' | 'stats') => {
+  let activeLeaderboard: LeaderboardBoard = 'daily';
+
+  const renderLeaderboardList = (entries: LeaderboardEntry[], online: boolean) => {
+    dom.lbList.innerHTML = '';
+    if (!online) {
+      dom.lbStatus.textContent = 'Global Tower offline — deploy the Cloudflare Worker to go live.';
+      return;
+    }
+    const todayKey = getTodayDateKey();
+    if (entries.length === 0) {
+      dom.lbStatus.textContent =
+        activeLeaderboard === 'daily'
+          ? `No Daily Ops scores yet for ${todayKey} — be #1 today!`
+          : 'No global scores posted yet — claim #1!';
+      return;
+    }
+    dom.lbStatus.textContent =
+      activeLeaderboard === 'daily'
+        ? `Today's Daily Ops (${todayKey}) • Top ${entries.length}`
+        : `Global All-Time • Top ${entries.length}`;
+
+    const myCs = sanitizeCallsign(store.data.callsign);
+    entries.forEach((entry, idx) => {
+      const rank = idx + 1;
+      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      const row = document.createElement('div');
+      row.className = `lb-row${myCs && entry.callsign === myCs ? ' me' : ''}`;
+      row.innerHTML = `
+        <div class="lb-rank">${medal}</div>
+        <div>
+          <div class="lb-name">${entry.callsign}</div>
+          <div class="lb-meta">${entry.stageName} • ${entry.landings} landed</div>
+        </div>
+        <div class="lb-score">${entry.score.toLocaleString()}</div>
+      `;
+      dom.lbList.appendChild(row);
+    });
+  };
+
+  const loadLeaderboard = async (board: LeaderboardBoard = activeLeaderboard) => {
+    activeLeaderboard = board;
+    dom.btnLbDaily.classList.toggle('active', board === 'daily');
+    dom.btnLbAlltime.classList.toggle('active', board === 'alltime');
+    dom.inputHubCallsign.value = store.data.callsign;
+    dom.lbStatus.textContent = 'Fetching live tower rankings...';
+    dom.lbList.innerHTML = '';
+    const { entries, online } = await fetchLeaderboard(board, getTodayDateKey());
+    renderLeaderboardList(entries, online);
+  };
+
+  const setHubTab = (tab: 'stages' | 'ranks' | 'upgrades' | 'stats') => {
     dom.tabStages.classList.toggle('active', tab === 'stages');
+    dom.tabRanks.classList.toggle('active', tab === 'ranks');
     dom.tabUpgrades.classList.toggle('active', tab === 'upgrades');
     dom.tabStats.classList.toggle('active', tab === 'stats');
     dom.panelStages.classList.toggle('active', tab === 'stages');
+    dom.panelRanks.classList.toggle('active', tab === 'ranks');
     dom.panelUpgrades.classList.toggle('active', tab === 'upgrades');
     dom.panelStats.classList.toggle('active', tab === 'stats');
+    if (tab === 'ranks') {
+      void loadLeaderboard(activeLeaderboard);
+    }
   };
 
   const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
@@ -331,7 +404,7 @@ async function bootstrap() {
     dom.btnToggleHaptics.textContent = store.data.hapticsEnabled ? 'ON' : 'OFF';
   };
 
-  const openHub = (tab: 'stages' | 'upgrades' | 'stats' = 'stages') => {
+  const openHub = (tab: 'stages' | 'ranks' | 'upgrades' | 'stats' = 'stages') => {
     engine.isPaused = true;
     dom.btnPause.textContent = '▶';
     closeAllModals();
@@ -604,6 +677,56 @@ async function bootstrap() {
     }
   };
 
+  const handleScoreSubmit = async (
+    input: HTMLInputElement,
+    btn: HTMLButtonElement,
+    msgEl: HTMLElement
+  ) => {
+    if (!lastSummary) return;
+    const clean = sanitizeCallsign(input.value);
+    input.value = clean;
+    if (clean.length < 3) {
+      msgEl.className = 'lb-msg err';
+      msgEl.textContent = 'Enter 3–12 letters/numbers for your callsign.';
+      return;
+    }
+    store.setCallsign(clean);
+    dom.inputHubCallsign.value = clean;
+    btn.disabled = true;
+    btn.textContent = 'Posting...';
+    msgEl.className = 'lb-msg';
+    msgEl.textContent = '';
+
+    const res = await submitLeaderboardScore({
+      callsign: clean,
+      score: lastSummary.score,
+      landings: lastSummary.landings,
+      stageId: lastSummary.stage.id,
+      stageName: lastSummary.stage.isDaily
+        ? `Daily • ${lastSummary.stage.name.replace(/^Daily Ops • /, '')}`
+        : `S${lastSummary.stage.id} ${lastSummary.stage.name}`,
+      isDaily: Boolean(lastSummary.stage.isDaily),
+      dateKey: lastSummary.stage.dailyDateKey,
+    });
+
+    if (res.ok) {
+      const rankParts: string[] = [];
+      if (res.dailyRank) rankParts.push(`#${res.dailyRank} Today`);
+      if (res.allTimeRank) rankParts.push(`#${res.allTimeRank} All-Time`);
+      btn.textContent = '✓ Posted';
+      msgEl.className = 'lb-msg';
+      msgEl.textContent =
+        rankParts.length > 0
+          ? `🏆 Ranked ${rankParts.join(' • ')}!`
+          : '✓ Score submitted to Global Tower!';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '🏆 Post Score';
+      msgEl.className = 'lb-msg err';
+      msgEl.textContent = res.error ?? 'Could not post score.';
+    }
+  };
+
   const showStageClear = (sum: RunSummary) => {
     lastSummary = sum;
     closeAllModals();
@@ -616,6 +739,10 @@ async function bootstrap() {
     dom.clearLandings.textContent = String(sum.landings);
     dom.clearCredits.textContent = `+${sum.creditsEarned} 🪙`;
     dom.clearSpecial.textContent = `${sum.maydaysSaved} / ${sum.hazardsJammed}`;
+    dom.inputClearCallsign.value = store.data.callsign;
+    dom.btnSubmitClear.disabled = false;
+    dom.btnSubmitClear.textContent = '🏆 Post Score';
+    dom.clearLbMsg.textContent = '';
 
     const hasNext = !sum.stage.isDaily && sum.stage.id < STAGES.length;
     dom.btnNextStage.style.display = hasNext ? 'block' : 'none';
@@ -634,6 +761,10 @@ async function bootstrap() {
     dom.overLandings.textContent = String(sum.landings);
     dom.overCredits.textContent = `+${sum.creditsEarned} 🪙`;
     dom.overStreak.textContent = String(sum.maxStreak);
+    dom.inputOverCallsign.value = store.data.callsign;
+    dom.btnSubmitOver.disabled = sum.score < 100 || sum.landings < 1;
+    dom.btnSubmitOver.textContent = '🏆 Post Score';
+    dom.overLbMsg.textContent = '';
     dom.gameoverModal.classList.add('active');
   };
 
@@ -645,6 +776,24 @@ async function bootstrap() {
   });
 
   // Button bindings
+  dom.btnSubmitClear.addEventListener('click', () => {
+    void handleScoreSubmit(dom.inputClearCallsign, dom.btnSubmitClear, dom.clearLbMsg);
+  });
+
+  dom.btnSubmitOver.addEventListener('click', () => {
+    void handleScoreSubmit(dom.inputOverCallsign, dom.btnSubmitOver, dom.overLbMsg);
+  });
+
+  dom.tabRanks.addEventListener('click', () => setHubTab('ranks'));
+  dom.btnLbDaily.addEventListener('click', () => void loadLeaderboard('daily'));
+  dom.btnLbAlltime.addEventListener('click', () => void loadLeaderboard('alltime'));
+  dom.btnLbRefresh.addEventListener('click', () => void loadLeaderboard(activeLeaderboard));
+  dom.btnSaveCallsign.addEventListener('click', () => {
+    const clean = sanitizeCallsign(dom.inputHubCallsign.value);
+    dom.inputHubCallsign.value = clean;
+    store.setCallsign(clean);
+    void loadLeaderboard(activeLeaderboard);
+  });
   dom.btnShare.addEventListener('click', () => {
     void triggerShare(
       dom.btnShare,
@@ -819,6 +968,8 @@ async function bootstrap() {
   // Desktop keyboard shortcuts
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (e.code === 'Space') {
       e.preventDefault();
       engine.toggleSlowMo();

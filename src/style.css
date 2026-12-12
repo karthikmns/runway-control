@@ -1297,3 +1297,166 @@ canvas#gameCanvas {
   opacity: 0.65;
   pointer-events: none;
 }
+
+/* Global & Daily Ops Leaderboard Styles */
+.tab-bar-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.lb-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lb-switch {
+  display: flex;
+  gap: 6px;
+}
+
+.lb-pill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lb-pill.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.callsign-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  margin-bottom: 8px;
+}
+
+.cs-label {
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #0369a1;
+  white-space: nowrap;
+}
+
+.cs-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.lb-status {
+  font-size: 11.5px;
+  color: #64748b;
+  text-align: center;
+  padding: 6px 4px;
+}
+
+.lb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+}
+
+.lb-row.me {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.lb-rank {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 900;
+  color: #475569;
+  text-align: center;
+}
+
+.lb-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.lb-meta {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.lb-score {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 900;
+  color: #0369a1;
+  text-align: right;
+}
+
+.lb-submit-box {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.lb-submit-btn {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: none;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fde047;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lb-submit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lb-msg {
+  min-height: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+  margin-bottom: 8px;
+}
+
+.lb-msg.err {
+  color: #dc2626;
+}
