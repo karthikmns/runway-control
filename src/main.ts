@@ -105,6 +105,21 @@ async function bootstrap() {
     empChip: $<HTMLElement>('emp-chip'),
     empLabel: $<HTMLElement>('emp-label'),
 
+    titleModal: $<HTMLElement>('title-modal'),
+    titleStars: $<HTMLElement>('title-stars'),
+    titleBest: $<HTMLElement>('title-best'),
+    titleCredits: $<HTMLElement>('title-credits'),
+    btnTitlePlay: $<HTMLButtonElement>('btn-title-play'),
+    btnTitleDaily: $<HTMLButtonElement>('btn-title-daily'),
+    btnTitleRanks: $<HTMLButtonElement>('btn-title-ranks'),
+    btnInstall: $<HTMLButtonElement>('btn-install'),
+    iosInstallHint: $<HTMLElement>('ios-install-hint'),
+    btnSpeedDock: $<HTMLButtonElement>('btn-speed-dock'),
+    btnPauseSound: $<HTMLButtonElement>('btn-pause-sound'),
+    btnPauseShare: $<HTMLButtonElement>('btn-pause-share'),
+    btnSideRanks: $<HTMLButtonElement>('btn-side-ranks'),
+    sideBoardList: $<HTMLElement>('side-board-list'),
+    sideBestDaily: $<HTMLElement>('side-best-daily'),
     introModal: $<HTMLElement>('intro-modal'),
     introBadge: $<HTMLElement>('intro-badge'),
     introCredits: $<HTMLElement>('intro-credits'),
@@ -187,18 +202,40 @@ async function bootstrap() {
   };
 
   hydrateIcons();
-  const setSoundIcon = () => setIconLabel(dom.btnSound, audio.enabled ? 'volume' : 'mute');
+  const setSoundIcon = () => {
+    setIconLabel(dom.btnSound, audio.enabled ? 'volume' : 'mute');
+    setIconLabel(dom.btnPauseSound, audio.enabled ? 'volume' : 'mute', audio.enabled ? 'Sound on' : 'Sound off');
+  };
   const setPauseIcon = (paused: boolean) => setIconLabel(dom.btnPause, paused ? 'play' : 'pause');
   setSoundIcon();
   setPauseIcon(false);
 
   const closeAllModals = () => {
+    dom.titleModal.classList.remove('active');
     dom.introModal.classList.remove('active');
     dom.hubModal.classList.remove('active');
     dom.pauseModal.classList.remove('active');
     dom.perkModal.classList.remove('active');
     dom.clearModal.classList.remove('active');
     dom.gameoverModal.classList.remove('active');
+  };
+
+  let hubReturnToTitle = false;
+  const isCompact = () => window.innerWidth <= 560;
+
+  const showTitle = () => {
+    closeAllModals();
+    const bestOverall = STAGES.reduce((m, st) => Math.max(m, store.getRecord(st.id).bestScore), 0);
+    dom.titleStars.textContent = `${store.totalStars()}/${STAGES.length * 3}`;
+    dom.titleBest.textContent = bestOverall.toLocaleString();
+    dom.titleCredits.textContent = String(store.data.credits);
+    const nextId = Math.min(STAGES.length, Math.max(1, store.data.highestUnlocked));
+    setIconLabel(
+      dom.btnTitlePlay,
+      'play',
+      store.totalStars() === 0 ? 'Start your first shift' : `Continue · Stage ${nextId}`
+    );
+    dom.titleModal.classList.add('active');
   };
 
   const showIntro = (stage: StageDef) => {
@@ -260,6 +297,39 @@ async function bootstrap() {
       `;
       dom.lbList.appendChild(row);
     });
+  };
+
+  const sidebarVisible = () =>
+    !Capacitor.isNativePlatform() &&
+    window.innerWidth >= 980 &&
+    !dom.desktopSidebar.classList.contains('collapsed');
+
+  const loadSideBoard = async () => {
+    const todayKey = getTodayDateKey();
+    const myBest = store.getDailyBest(todayKey);
+    dom.sideBestDaily.textContent = myBest > 0 ? myBest.toLocaleString() : '—';
+    if (!sidebarVisible()) return;
+    const { entries, online } = await fetchLeaderboard('daily', todayKey);
+    if (!online) {
+      dom.sideBoardList.innerHTML = '<div class="strip-empty">Rankings offline.</div>';
+      return;
+    }
+    if (entries.length === 0) {
+      dom.sideBoardList.innerHTML =
+        '<div class="strip-empty">No scores yet today.<br />Play Daily Ops to claim #1.</div>';
+      return;
+    }
+    const myCs = sanitizeCallsign(store.data.callsign);
+    dom.sideBoardList.innerHTML = entries
+      .slice(0, 5)
+      .map(
+        (e, i) => `<div class="sb-row${i === 0 ? ' p1' : ''}${myCs && e.callsign === myCs ? ' me' : ''}">
+          <span class="sb-rank">${String(i + 1).padStart(2, '0')}</span>
+          <span class="sb-name">${e.callsign}</span>
+          <span class="sb-score">${e.score.toLocaleString()}</span>
+        </div>`
+      )
+      .join('');
   };
 
   const loadLeaderboard = async (board: LeaderboardBoard = activeLeaderboard) => {
@@ -411,7 +481,8 @@ async function bootstrap() {
     dom.btnToggleHaptics.textContent = store.data.hapticsEnabled ? 'ON' : 'OFF';
   };
 
-  const openHub = (tab: 'stages' | 'ranks' | 'upgrades' | 'stats' = 'stages') => {
+  const openHub = (tab: 'stages' | 'ranks' | 'upgrades' | 'stats' = 'stages', fromTitle = false) => {
+    hubReturnToTitle = fromTitle;
     engine.isPaused = true;
     setPauseIcon(true);
     closeAllModals();
@@ -421,13 +492,18 @@ async function bootstrap() {
   };
 
   const updateHud = (hud: HudSnapshot) => {
+    const compact = isCompact();
     dom.stageLabel.textContent = hud.stage.isDaily
       ? hud.endlessMode
         ? 'Daily ∞'
-        : 'Daily Ops'
+        : compact
+          ? 'Daily'
+          : 'Daily Ops'
       : hud.endlessMode
         ? `S${hud.stage.id} ∞`
-        : `Stage ${hud.stage.id}`;
+        : compact
+          ? `S${hud.stage.id}`
+          : `Stage ${hud.stage.id}`;
     dom.landingsVal.textContent = hud.endlessMode
       ? `${hud.landings}`
       : `${hud.landings}/${hud.stage.targetLandings}`;
@@ -483,6 +559,7 @@ async function bootstrap() {
 
     // Sync speed button from engine truth
     dom.btnSpeed.textContent = `${hud.gameSpeed}x`;
+    dom.btnSpeedDock.textContent = `${hud.gameSpeed}x`;
 
     // EMP chip state (hidden on stages with no drones or UFOs)
     const hasEmpTargets = Boolean(hud.stage.features.rogueDrones || hud.stage.features.ufoEvents);
@@ -717,6 +794,7 @@ async function bootstrap() {
     });
 
     if (res.ok) {
+      void loadSideBoard();
       const rankParts: string[] = [];
       if (res.dailyRank) rankParts.push(`#${res.dailyRank} Today`);
       if (res.allTimeRank) rankParts.push(`#${res.allTimeRank} All-Time`);
@@ -863,7 +941,8 @@ async function bootstrap() {
       engine.isPaused = false;
       setPauseIcon(false);
     } else if (!engine.hasStarted) {
-      showIntro(engine.stage);
+      if (hubReturnToTitle) showTitle();
+      else showIntro(engine.stage);
     }
   });
 
@@ -905,10 +984,13 @@ async function bootstrap() {
     engine.resetRunState(true);
   });
 
-  dom.btnSpeed.addEventListener('click', () => {
+  const toggleSpeed = () => {
     const spd = engine.toggleSpeed();
     dom.btnSpeed.textContent = `${spd}x`;
-  });
+    dom.btnSpeedDock.textContent = `${spd}x`;
+  };
+  dom.btnSpeed.addEventListener('click', toggleSpeed);
+  dom.btnSpeedDock.addEventListener('click', toggleSpeed);
 
   dom.btnSound.addEventListener('click', () => {
     audio.init();
@@ -986,8 +1068,7 @@ async function bootstrap() {
       const paused = engine.togglePause();
       syncPauseModal(paused);
     } else if (e.key === 's' || e.key === 'S') {
-      const spd = engine.toggleSpeed();
-      dom.btnSpeed.textContent = `${spd}x`;
+      toggleSpeed();
     } else if (e.key === 'f' || e.key === 'F') {
       toggleFullscreen();
     }
@@ -1042,9 +1123,95 @@ async function bootstrap() {
     });
   }
 
-  // Load initial unlocked stage or Stage 1
-  engine.loadStage(1, false);
-  showIntro(STAGES[0]);
+  // ---- Title screen ----
+  dom.btnTitlePlay.addEventListener('click', () => {
+    audio.init();
+    const nextId = Math.min(STAGES.length, Math.max(1, store.data.highestUnlocked));
+    engine.loadStage(nextId, false);
+    showIntro(engine.stage);
+  });
+  dom.btnTitleDaily.addEventListener('click', () => {
+    audio.init();
+    const daily = buildDailyChallengeStage(getTodayDateKey(), store.data.highestUnlocked);
+    engine.loadStage(daily, false);
+    showIntro(daily);
+  });
+  dom.btnTitleRanks.addEventListener('click', () => openHub('ranks', true));
+
+  // ---- Pause menu utilities (Sound / Share live here on phones) ----
+  dom.btnPauseSound.addEventListener('click', () => dom.btnSound.click());
+  dom.btnPauseShare.addEventListener('click', () => {
+    void triggerShare(
+      dom.btnPauseShare,
+      '✈️ Play Runway Control — free air traffic control game in your browser:',
+      'pause'
+    );
+  });
+
+  // ---- Desktop sidebar: today's top 5 ----
+  dom.btnSideRanks.addEventListener('click', () => openHub('ranks'));
+  void loadSideBoard();
+  window.setInterval(() => {
+    if (!document.hidden) void loadSideBoard();
+  }, 120000);
+  dom.btnStrips.addEventListener('click', () => void loadSideBoard());
+
+  // ---- Browser tab hidden -> auto-pause mid-shift ----
+  document.addEventListener('visibilitychange', () => {
+    if (
+      document.hidden &&
+      engine.hasStarted &&
+      !engine.isPaused &&
+      !engine.isGameOver &&
+      !engine.isStageCleared &&
+      !engine.isPerkDraftOpen
+    ) {
+      engine.isPaused = true;
+      syncPauseModal(true);
+    }
+  });
+
+  // ---- Install as app (PWA) ----
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as unknown as { standalone?: boolean }).standalone === true;
+  if (!Capacitor.isNativePlatform() && !isStandalone) {
+    let deferredPrompt: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null =
+      null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e as typeof deferredPrompt;
+      dom.btnInstall.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => {
+      dom.btnInstall.hidden = true;
+      deferredPrompt = null;
+      const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+      gtagFn?.('event', 'pwa_installed');
+    });
+    dom.btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      dom.btnInstall.hidden = true;
+    });
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Mac') && 'ontouchend' in document);
+    if (isIOS) dom.iosInstallHint.hidden = false;
+  }
+
+  if (
+    'serviceWorker' in navigator &&
+    !Capacitor.isNativePlatform() &&
+    (location.protocol === 'https:' || location.hostname === 'localhost')
+  ) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Load the player's furthest unlocked stage behind the title screen
+  engine.loadStage(Math.min(STAGES.length, Math.max(1, store.data.highestUnlocked)), false);
+  showTitle();
 }
 
 void bootstrap();

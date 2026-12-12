@@ -6,25 +6,52 @@
   <meta name="theme-color" content="#0b0f12" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <meta name="description" content="Runway Control — 12-Stage Air Traffic Control Android & Web game featuring Holding Orbits, Tactical Chrono Slow-Mo, Mayday Fire Rescue, Rogue Drones & UFOs, Tower Upgrades, and Daily Ops." />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" /></noscript>
+  <meta name="description" content="Free air traffic control game you play in your browser. Draw approach paths, stack planes in holding patterns and land them all across 12 airports, plus a new Daily Ops challenge and global leaderboard every day. No download, no ads." />
+  <link rel="canonical" href="https://runwaycontrolgame.com/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://runwaycontrolgame.com/" />
-  <meta property="og:title" content="Runway Control — Super ATC (Free Browser & Android Game)" />
+  <meta property="og:title" content="Runway Control — Free Air Traffic Control Game" />
+  <meta property="og:site_name" content="Runway Control" />
   <meta property="og:description" content="Draw flight paths, orbit jets, zap drones & save Maydays across 12 ATC stages! 100% free, zero ads, instant play." />
   <meta property="og:image" content="https://runwaycontrolgame.com/store-assets/feature-graphic-1024x500.png" />
   <meta property="og:image:width" content="1024" />
   <meta property="og:image:height" content="500" />
+  <meta property="og:image:alt" content="Runway Control — air traffic control game: planes on approach to an island runway" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Runway Control — Super ATC" />
   <meta name="twitter:description" content="12-stage Air Traffic Control game with Holding Orbits, Chrono Slow-Mo, Mayday Fire Rescue & Moving Carrier. Free & no ads!" />
   <meta name="twitter:image" content="https://runwaycontrolgame.com/store-assets/feature-graphic-1024x500.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Runway Control" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Runway Control — Super ATC</title>
+  <title>Runway Control — Free Air Traffic Control Game in Your Browser</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "Runway Control",
+    "alternateName": "Runway Control — Super ATC",
+    "url": "https://runwaycontrolgame.com/",
+    "image": "https://runwaycontrolgame.com/store-assets/feature-graphic-1024x500.png",
+    "description": "Free browser air traffic control game. Draw approach paths, use holding patterns and slow-mo, handle Mayday emergencies and land every plane across 12 airports plus a Daily Ops challenge.",
+    "genre": ["Puzzle", "Simulation", "Casual"],
+    "gamePlatform": ["Web browser", "Mobile web"],
+    "applicationCategory": "Game",
+    "operatingSystem": "Any",
+    "playMode": "SinglePlayer",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Karthik Mungamuru" }
+  }
+  </script>
   <!-- Google Analytics 4 (Web only) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-7EWWMRGFJN"></script>
   <script>
@@ -119,6 +146,8 @@
           </span>
         </button>
 
+        <button id="btn-speed-dock" type="button" class="tac-btn tac-speed mobile-only" title="Simulation speed" aria-label="Simulation speed">1x</button>
+
         <div id="emp-chip" class="emp-chip" title="Tap any Rogue Drone or UFO on radar to fire Tower EMP Jammer">
           <span class="btn-ico" data-icon="zap"></span>
           <span id="emp-label">EMP READY</span>
@@ -126,7 +155,30 @@
       </div>
 
       <!-- Stage Intro / Briefing Modal -->
-      <div id="intro-modal" class="modal-backdrop active">
+      <div id="title-modal" class="modal-backdrop active title-screen">
+        <div class="title-card">
+          <div class="title-kicker"><span class="title-dot"></span>Tower online · 12 airfields</div>
+          <h1 class="title-logo">Runway<br />Control</h1>
+          <p class="title-tag">Draw the approach. Hold the stack. Land every plane.</p>
+          <div class="title-stats">
+            <div><span class="sum-k">Stars</span><strong id="title-stars" class="sum-v">0/36</strong></div>
+            <div><span class="sum-k">Best</span><strong id="title-best" class="sum-v">0</strong></div>
+            <div><span class="sum-k">Credits</span><strong id="title-credits" class="sum-v credit-txt">0</strong></div>
+          </div>
+          <div class="btn-stack">
+            <button id="btn-title-play" type="button" class="primary-btn" data-icon="play"><span>Play</span></button>
+            <div class="btn-row">
+              <button id="btn-title-daily" type="button" class="secondary-btn" data-icon="calendar"><span>Daily Ops</span></button>
+              <button id="btn-title-ranks" type="button" class="secondary-btn" data-icon="trophy"><span>Ranks</span></button>
+            </div>
+            <button id="btn-install" type="button" class="install-btn" data-icon="phone" hidden><span>Add to Home Screen</span></button>
+            <div id="ios-install-hint" class="ios-hint" hidden>Play it like an app: tap <strong>Share</strong> then <strong>Add to Home Screen</strong>.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Intro / Briefing Modal -->
+      <div id="intro-modal" class="modal-backdrop">
         <div class="modal-card">
           <div class="intro-head">
             <span id="intro-badge" class="diff-badge diff-TRAINING">STAGE 1 • TRAINING</span>
@@ -246,6 +298,10 @@
               <button id="btn-restart-pause" type="button" class="secondary-btn" data-icon="restart"><span>Restart</span></button>
               <button id="btn-pause-map" type="button" class="secondary-btn" data-icon="map"><span>Stages</span></button>
             </div>
+            <div class="pause-utils">
+              <button id="btn-pause-sound" type="button" class="mini-btn"></button>
+              <button id="btn-pause-share" type="button" class="mini-btn" data-icon="share"><span>Share</span></button>
+            </div>
           </div>
         </div>
       </div>
@@ -363,6 +419,15 @@
         <div class="strip-empty">Radar clear — awaiting inbound traffic.</div>
       </div>
 
+      <div class="side-board">
+        <div class="side-board-head">
+          <span class="side-title">Today's top 5</span>
+          <button id="btn-side-ranks" type="button" class="link-btn">All ranks</button>
+        </div>
+        <div id="side-board-list" class="side-board-list"><div class="strip-empty">Loading rankings…</div></div>
+        <div class="side-best"><span>Your best today</span><strong id="side-best-daily">—</strong></div>
+      </div>
+
       <div class="side-footer">
         <div class="hotkey-grid">
           <div class="hk"><kbd>Drag</kbd><span>Route</span></div>
@@ -373,8 +438,6 @@
           <div class="hk"><kbd>F</kbd><span>Fullscreen</span></div>
         </div>
         <div class="side-links">
-          <a href="./RunwayControl-v2.0.0.apk" download>Android APK</a>
-          <span>·</span>
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
         </div>
       </div>

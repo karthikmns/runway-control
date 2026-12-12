@@ -13,9 +13,9 @@ A fast, tactile **12-stage Air Traffic Control game** built for **Android (Capac
 - **Tower Upgrades Hangar & Mid-Shift Perk Drafts** — Earn 🪙 ATC Credits every run to permanently upgrade Chrono Battery, Auto-TCAS Collision Shields, ILS Wide-Beam Locks, EMP Overclock, Rapid Fire Crew, and Fuel Tankers — plus pick 1 of 3 tactical boosts mid-stage.
 - **Daily Ops & Endless Overdrive** — Deterministic daily seeded challenge missions with rotating 3-mutator combinations and 2x Credits, plus Endless Overdrive on every cleared stage.
 
-## Install on Android
+## Play
 
-Download **`RunwayControl-v2.0.0.apk`** directly from this repository on your Android device and install it (replaces/upgrades `com.runwaycontrol.app` v1.0.0 seamlessly, migrating your saved progress).
+Play free in any desktop or mobile browser at **https://runwaycontrolgame.com** — on phones, use *Add to Home Screen* to install it like an app (works offline).
 
 ## Development & Building Locally
 

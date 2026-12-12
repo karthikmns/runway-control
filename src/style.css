@@ -1904,3 +1904,323 @@ canvas#gameCanvas {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Title screen
+   ========================================================================== */
+.title-screen {
+  background:
+    radial-gradient(120% 80% at 50% 30%, rgba(10, 13, 15, 0.55), rgba(10, 13, 15, 0.92) 70%),
+    rgba(10, 13, 15, 0.35);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.title-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 8px 4px;
+  transform: translateY(8px);
+  transition: transform 0.35s var(--ease);
+}
+
+.modal-backdrop.active .title-card {
+  transform: none;
+}
+
+.title-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--radar);
+}
+
+.title-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--radar);
+  animation: title-blink 2.4s steps(1) infinite;
+}
+
+@keyframes title-blink {
+  0%, 70% { opacity: 1; }
+  71%, 100% { opacity: 0.25; }
+}
+
+.title-logo {
+  margin: 10px 0 8px;
+  font-family: var(--f-display);
+  font-size: clamp(64px, 19vw, 96px);
+  line-height: 0.86;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+
+.title-tag {
+  margin: 0 0 18px;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  max-width: 30ch;
+}
+
+.title-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 18px;
+  border-top: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+
+.title-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+}
+
+.title-stats > div + div {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.title-stats .sum-v {
+  font-size: 18px;
+}
+
+.install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--f-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.install-btn:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.install-btn[hidden],
+.ios-hint[hidden] {
+  display: none;
+}
+
+.ios-hint {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-align: center;
+  padding-top: 4px;
+}
+
+.ios-hint strong {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* Pause menu utilities */
+.pause-utils {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pause-utils .mini-btn .ico {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   Desktop sidebar: today's top 5
+   ========================================================================== */
+.side-board {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line-2);
+}
+
+.side-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.link-btn {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: var(--ink-3);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.link-btn:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.side-board-list .strip-empty {
+  padding: 10px 4px;
+  text-align: left;
+}
+
+.sb-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+
+.sb-rank {
+  color: var(--ink-3);
+}
+
+.sb-name {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-score {
+  color: var(--ink-2);
+}
+
+.sb-row.p1 .sb-rank,
+.sb-row.p1 .sb-score {
+  color: var(--amber);
+}
+
+.sb-row.me {
+  background: var(--amber-dim);
+}
+
+.side-best {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 8px;
+  font-family: var(--f-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.side-best strong {
+  font-family: var(--f-mono);
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Phones: single-row HUD (sound/share move to pause menu, speed to dock)
+   ========================================================================== */
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+
+  .hud-bar {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .hud-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .hud-controls-right {
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .hud-util-pair,
+  .credits-btn,
+  .caret {
+    display: none;
+  }
+
+  .hud-btn-primary {
+    padding: 0 9px;
+    gap: 5px;
+  }
+
+  .stat-chip {
+    height: 34px;
+    padding: 0 7px;
+    gap: 4px;
+  }
+
+  .stat-k {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .lives-row {
+    padding: 0 2px;
+    gap: 2px;
+  }
+
+  .life-heart {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hud-btn-pause {
+    margin-left: 2px;
+  }
+
+  .tac-speed {
+    min-width: 46px;
+    padding: 0 10px;
+    font-family: var(--f-mono);
+    letter-spacing: 0;
+  }
+
+  .title-card {
+    padding: 0 6px;
+  }
+}
+
+@media (max-width: 370px) {
+  .stat-k {
+    display: none;
+  }
+}
