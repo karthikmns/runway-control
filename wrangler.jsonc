@@ -1,5 +1,5 @@
 {
-  "name": "runway-control",
+  "name": "runway-leaderboard",
   "main": "cloudflare-worker/leaderboard-worker.js",
   "compatibility_date": "2026-12-08",
   "observability": {
