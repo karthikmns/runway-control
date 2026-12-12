@@ -4,5 +4,17 @@
   "compatibility_date": "2026-12-08",
   "observability": {
     "enabled": true
-  }
+  },
+  "routes": [
+    {
+      "pattern": "api.runwaycontrolgame.com",
+      "custom_domain": true
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SCORES_KV",
+      "id": "13eb1a2e9bf648cb863d6816fc867146"
+    }
+  ]
 }
