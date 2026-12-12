@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#071b2c" />
+  <meta name="theme-color" content="#0b0f12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <meta name="description" content="Runway Control — 12-Stage Air Traffic Control Android & Web game featuring Holding Orbits, Tactical Chrono Slow-Mo, Mayday Fire Rescue, Rogue Drones & UFOs, Tower Upgrades, and Daily Ops." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://runwaycontrolgame.com/" />
@@ -41,9 +44,9 @@
     <header class="hud-bar">
       <div class="hud-group">
         <button id="btn-stages" type="button" class="hud-btn hud-btn-primary" title="Command Hub: Stages, Daily Ops & Upgrades">
-          <span class="btn-ico">🗺️</span>
+          <span class="btn-ico" data-icon="map"></span>
           <span id="stage-label">Stage 1</span>
-          <span class="caret">▾</span>
+          <span class="caret"></span>
         </button>
 
         <div class="stat-chip">
@@ -64,14 +67,14 @@
         <span id="combo-pill" class="combo-pill" style="display:none;">2x</span>
 
         <button id="btn-hangar" type="button" class="hud-btn credits-btn" title="Tower Upgrades Hangar">
-          <span>🪙</span>
+          <span class="btn-ico" data-icon="coin"></span>
           <strong id="credits-val" class="stat-v">120</strong>
         </button>
       </div>
 
       <div class="hud-group hud-controls-right">
         <span id="tcas-pill" class="shield-pill" style="display:none;" title="Auto-TCAS Collision Shields Ready">
-          🛡️ <strong id="tcas-val">1</strong>
+          <span class="btn-ico" data-icon="shield"></span><strong id="tcas-val">1</strong>
         </span>
 
         <div id="lives-box" class="lives-row" aria-label="Lives">
@@ -82,12 +85,12 @@
 
         <div class="hud-util-pair">
           <button id="btn-speed" type="button" class="hud-btn" title="Simulation Speed (S)">1x</button>
-          <button id="btn-sound" type="button" class="hud-btn" title="Toggle Sound">🔊</button>
-          <button id="btn-share" type="button" class="hud-btn" title="Share Runway Control" aria-label="Share game">↗</button>
+          <button id="btn-sound" type="button" class="hud-btn" title="Toggle Sound" aria-label="Toggle sound"></button>
+          <button id="btn-share" type="button" class="hud-btn" title="Share Runway Control" aria-label="Share game" data-icon="share"></button>
         </div>
-        <button id="btn-strips" type="button" class="hud-btn desktop-only" title="Toggle Flight Strips Sidebar">📋 Strips</button>
-        <button id="btn-fullscreen" type="button" class="hud-btn desktop-only" title="Toggle Fullscreen (F)">⛶</button>
-        <button id="btn-pause" type="button" class="hud-btn hud-btn-pause" title="Pause (P)" aria-label="Pause game">⏸</button>
+        <button id="btn-strips" type="button" class="hud-btn desktop-only" title="Toggle Flight Strips Sidebar" data-icon="strips"><span>Strips</span></button>
+        <button id="btn-fullscreen" type="button" class="hud-btn desktop-only" title="Toggle Fullscreen (F)" aria-label="Fullscreen" data-icon="expand"></button>
+        <button id="btn-pause" type="button" class="hud-btn hud-btn-pause" title="Pause (P)" aria-label="Pause game"></button>
       </div>
     </header>
 
@@ -104,20 +107,20 @@
         <button id="btn-slowmo" type="button" class="tac-btn tac-slowmo" title="Chrono Radar Slow-Mo (Space)">
           <span class="tac-fill" id="slowmo-fill"></span>
           <span class="tac-content">
-            <span>⏱️</span>
+            <span class="btn-ico" data-icon="timer"></span>
             <span id="slowmo-label">SLOW</span>
           </span>
         </button>
 
         <button id="btn-orbit" type="button" class="tac-btn tac-orbit" title="Lock Selected Plane into Holding Orbit (Double-Tap or O)">
           <span class="tac-content">
-            <span>⟳</span>
+            <span class="btn-ico" data-icon="orbit"></span>
             <span id="orbit-label">ORBIT</span>
           </span>
         </button>
 
         <div id="emp-chip" class="emp-chip" title="Tap any Rogue Drone or UFO on radar to fire Tower EMP Jammer">
-          <span>⚡</span>
+          <span class="btn-ico" data-icon="zap"></span>
           <span id="emp-label">EMP READY</span>
         </div>
       </div>
@@ -127,7 +130,7 @@
         <div class="modal-card">
           <div class="intro-head">
             <span id="intro-badge" class="diff-badge diff-TRAINING">STAGE 1 • TRAINING</span>
-            <span id="intro-credits" class="credits-inline">🪙 120</span>
+            <span id="intro-credits" class="credits-inline">120</span>
           </div>
           <h1 id="intro-title" class="modal-title">Coral Bay</h1>
           <div id="intro-sub" class="modal-sub">1 Coastal Runway</div>
@@ -136,8 +139,8 @@
           <div class="btn-stack">
             <button id="btn-start-stage" type="button" class="primary-btn">Take Control — Stage 1</button>
             <div class="btn-row">
-              <button id="btn-open-map" type="button" class="secondary-btn">🗺️ Stages & Daily</button>
-              <button id="btn-open-upgrades" type="button" class="secondary-btn">🛠️ Upgrades</button>
+              <button id="btn-open-map" type="button" class="secondary-btn" data-icon="map"><span>Stages &amp; Daily</span></button>
+              <button id="btn-open-upgrades" type="button" class="secondary-btn" data-icon="wrench"><span>Upgrades</span></button>
             </div>
           </div>
         </div>
@@ -148,24 +151,24 @@
         <div class="modal-card wide">
           <div class="hub-header">
             <div>
-              <div class="hub-title">Runway Control — Super ATC</div>
-              <div id="total-stars-label" class="hub-sub">★ 0 / 36 Stars • 🪙 120 Credits</div>
+              <div class="hub-title">Tower Operations</div>
+              <div id="total-stars-label" class="hub-sub">0 / 36 stars · 120 credits</div>
             </div>
-            <button id="btn-close-hub" type="button" class="secondary-btn icon-close">✕</button>
+            <button id="btn-close-hub" type="button" class="secondary-btn icon-close" aria-label="Close" data-icon="close"></button>
           </div>
 
           <div class="tab-bar tab-bar-4" role="tablist">
-            <button id="tab-stages" type="button" class="tab-btn active" data-tab="stages">🗺️ Missions</button>
-            <button id="tab-ranks" type="button" class="tab-btn" data-tab="ranks">🏆 Ranks</button>
-            <button id="tab-upgrades" type="button" class="tab-btn" data-tab="upgrades">🛠️ Upgrades</button>
-            <button id="tab-stats" type="button" class="tab-btn" data-tab="stats">📊 Log</button>
+            <button id="tab-stages" type="button" class="tab-btn active" data-tab="stages" data-icon="map"><span>Missions</span></button>
+            <button id="tab-ranks" type="button" class="tab-btn" data-tab="ranks" data-icon="trophy"><span>Ranks</span></button>
+            <button id="tab-upgrades" type="button" class="tab-btn" data-tab="upgrades" data-icon="wrench"><span>Hangar</span></button>
+            <button id="tab-stats" type="button" class="tab-btn" data-tab="stats" data-icon="log"><span>Log</span></button>
           </div>
 
           <!-- Tab 1: Stages + Daily Ops -->
           <div id="panel-stages" class="tab-panel active">
             <div id="daily-card" class="daily-card">
               <div class="daily-left">
-                <div id="daily-kicker" class="daily-kicker">🔥 DAILY OPS • 2X CREDITS</div>
+                <div id="daily-kicker" class="daily-kicker">Daily Ops · 2× credits</div>
                 <div id="daily-title" class="daily-name">Daily Ops</div>
                 <div id="daily-mutators" class="daily-mutators"></div>
               </div>
@@ -173,8 +176,8 @@
             </div>
 
             <div class="section-row">
-              <span class="section-label">12-STAGE CAMPAIGN</span>
-              <button id="btn-unlock-all" type="button" class="mini-btn" style="display:none;">🔓 Unlock All</button>
+              <span class="section-label">Campaign · 12 airfields</span>
+              <button id="btn-unlock-all" type="button" class="mini-btn" style="display:none;">Unlock All</button>
             </div>
             <div id="stage-grid" class="stage-grid"></div>
           </div>
@@ -183,13 +186,13 @@
           <div id="panel-ranks" class="tab-panel">
             <div class="lb-controls">
               <div class="lb-switch">
-                <button id="btn-lb-daily" type="button" class="lb-pill active">🔥 Today's Daily</button>
-                <button id="btn-lb-alltime" type="button" class="lb-pill">👑 All-Time Top 20</button>
+                <button id="btn-lb-daily" type="button" class="lb-pill active">Today's Daily</button>
+                <button id="btn-lb-alltime" type="button" class="lb-pill">All-Time</button>
               </div>
-              <button id="btn-lb-refresh" type="button" class="mini-btn" title="Refresh leaderboard">↻</button>
+              <button id="btn-lb-refresh" type="button" class="mini-btn" title="Refresh leaderboard" aria-label="Refresh" data-icon="refresh"></button>
             </div>
             <div class="callsign-bar">
-              <label for="input-hub-callsign" class="cs-label">YOUR CALLSIGN</label>
+              <label for="input-hub-callsign" class="cs-label">Callsign</label>
               <input id="input-hub-callsign" type="text" maxlength="12" placeholder="e.g. MAVERICK" class="cs-input" autocomplete="off" spellcheck="false" />
               <button id="btn-save-callsign" type="button" class="mini-btn">Save</button>
             </div>
@@ -200,8 +203,8 @@
           <!-- Tab 3: Tower Upgrades Hangar -->
           <div id="panel-upgrades" class="tab-panel">
             <div class="upgrade-banner">
-              <span>Spend 🪙 ATC Credits earned from landings, Maydays & EMP hits on permanent tower gear.</span>
-              <strong id="upgrade-credits-val">🪙 120</strong>
+              <span>Credits from landings, Maydays and EMP hits buy permanent tower gear.</span>
+              <strong id="upgrade-credits-val" class="credit-amt">120</strong>
             </div>
             <div id="upgrades-list" class="upgrades-list"></div>
           </div>
@@ -220,12 +223,12 @@
                 <li><strong>Double-Tap Plane (or Right-Click / Orbit btn):</strong> Lock into circular Holding Orbit.</li>
                 <li><strong>Tap Drone / UFO:</strong> Fire Control Tower EMP Jammer for bonus credits.</li>
                 <li><strong>Tap LAUNCH Jet:</strong> Clear outbound flights when runway is free.</li>
-                <li><strong>⏱️ Slow-Mo (Space):</strong> Activate 0.35x Chrono Radar during peak traffic.</li>
+                <li><strong>Slow-Mo (Space):</strong> Activate 0.35x Chrono Radar during peak traffic.</li>
               </ul>
             </div>
-            <div style="margin-top:10px;text-align:center;font-size:11px;color:#64748b;">
+            <div class="hub-foot">
               Runway Control v2.0.0 &bull;
-              <a href="https://runwaycontrolgame.com/privacy.html" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700;text-decoration:none;">Privacy Policy</a>
+              <a href="https://runwaycontrolgame.com/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
             </div>
           </div>
         </div>
@@ -234,14 +237,14 @@
       <!-- Pause Overlay Modal -->
       <div id="pause-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div class="diff-badge diff-TRAINING" style="margin-bottom:6px;">TOWER ON HOLD</div>
+          <div class="diff-badge diff-TRAINING">Tower on hold</div>
           <h2 class="modal-title">Shift Paused</h2>
           <div id="pause-stage-sub" class="modal-sub">Airspace held safely.</div>
           <div class="btn-stack">
-            <button id="btn-resume-pause" type="button" class="primary-btn">▶ Resume Shift</button>
+            <button id="btn-resume-pause" type="button" class="primary-btn" data-icon="play"><span>Resume Shift</span></button>
             <div class="btn-row">
-              <button id="btn-restart-pause" type="button" class="secondary-btn">↺ Restart</button>
-              <button id="btn-pause-map" type="button" class="secondary-btn">🗺️ Stages</button>
+              <button id="btn-restart-pause" type="button" class="secondary-btn" data-icon="restart"><span>Restart</span></button>
+              <button id="btn-pause-map" type="button" class="secondary-btn" data-icon="map"><span>Stages</span></button>
             </div>
           </div>
         </div>
@@ -251,9 +254,9 @@
       <div id="perk-modal" class="modal-backdrop">
         <div class="modal-card wide">
           <div class="perk-header">
-            <span class="diff-badge diff-DAILY">MID-SHIFT SUPPLY DROP</span>
-            <h2 class="modal-title" style="margin:6px 0 2px;">Choose 1 Tactical Boost</h2>
-            <div class="modal-sub" style="margin-bottom:10px;">Active for the rest of this shift</div>
+            <span class="diff-badge diff-DAILY">Mid-shift supply drop</span>
+            <h2 class="modal-title">Pick one boost</h2>
+            <div class="modal-sub">Active for the rest of this shift</div>
           </div>
           <div id="perk-grid" class="perk-grid"></div>
         </div>
@@ -262,8 +265,8 @@
       <!-- Stage Clear Modal -->
       <div id="clear-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div id="clear-stars" class="clear-stars">★★★</div>
-          <h2 id="clear-title" class="modal-title">STAGE CLEARED!</h2>
+          <div id="clear-stars" class="clear-stars"></div>
+          <h2 id="clear-title" class="modal-title">Stage cleared</h2>
           <div id="clear-sub" class="modal-sub">Airspace secured.</div>
 
           <div class="summary-grid">
@@ -277,7 +280,7 @@
             </div>
             <div class="summary-box">
               <span class="sum-k">CREDITS</span>
-              <strong id="clear-credits" class="sum-v credit-txt">+0 🪙</strong>
+              <strong id="clear-credits" class="sum-v credit-txt">+0</strong>
             </div>
             <div class="summary-box">
               <span class="sum-k">SAVES / EMP</span>
@@ -287,19 +290,19 @@
 
           <div class="lb-submit-box">
             <input id="input-clear-callsign" type="text" maxlength="12" placeholder="Callsign (3–12 chars)" class="cs-input" autocomplete="off" spellcheck="false" />
-            <button id="btn-submit-clear" type="button" class="lb-submit-btn">🏆 Post Score</button>
+            <button id="btn-submit-clear" type="button" class="lb-submit-btn">Post Score</button>
           </div>
           <div id="clear-lb-msg" class="lb-msg"></div>
 
           <div class="btn-stack">
             <button id="btn-next-stage" type="button" class="primary-btn">Next Stage →</button>
             <div class="btn-row">
-              <button id="btn-endless" type="button" class="secondary-btn">∞ Endless Rush</button>
-              <button id="btn-clear-upgrades" type="button" class="secondary-btn">🛠️ Upgrades</button>
+              <button id="btn-endless" type="button" class="secondary-btn" data-icon="infinity"><span>Endless</span></button>
+              <button id="btn-clear-upgrades" type="button" class="secondary-btn" data-icon="wrench"><span>Upgrades</span></button>
             </div>
             <div class="btn-row">
-              <button id="btn-share-clear" type="button" class="secondary-btn">↗ Share Score</button>
-              <button id="btn-replay-clear" type="button" class="secondary-btn">↺ Replay</button>
+              <button id="btn-share-clear" type="button" class="secondary-btn" data-icon="share"><span>Share</span></button>
+              <button id="btn-replay-clear" type="button" class="secondary-btn" data-icon="restart"><span>Replay</span></button>
             </div>
           </div>
         </div>
@@ -308,7 +311,7 @@
       <!-- Game Over Modal -->
       <div id="gameover-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div class="diff-badge diff-SUPER" style="margin-bottom:6px;">INCIDENT REPORT</div>
+          <div class="diff-badge diff-SUPER">Incident report</div>
           <h2 class="modal-title">Airspace Closed</h2>
           <div id="over-reason" class="modal-sub">Mid-air collision</div>
 
@@ -323,7 +326,7 @@
             </div>
             <div class="summary-box">
               <span class="sum-k">BANKED</span>
-              <strong id="over-credits" class="sum-v credit-txt">+0 🪙</strong>
+              <strong id="over-credits" class="sum-v credit-txt">+0</strong>
             </div>
             <div class="summary-box">
               <span class="sum-k">BEST STREAK</span>
@@ -333,17 +336,17 @@
 
           <div class="lb-submit-box">
             <input id="input-over-callsign" type="text" maxlength="12" placeholder="Callsign (3–12 chars)" class="cs-input" autocomplete="off" spellcheck="false" />
-            <button id="btn-submit-over" type="button" class="lb-submit-btn">🏆 Post Score</button>
+            <button id="btn-submit-over" type="button" class="lb-submit-btn">Post Score</button>
           </div>
           <div id="over-lb-msg" class="lb-msg"></div>
 
           <div class="btn-stack">
             <button id="btn-retry" type="button" class="primary-btn">Retry Shift</button>
             <div class="btn-row">
-              <button id="btn-share-over" type="button" class="secondary-btn">↗ Share Score</button>
-              <button id="btn-over-upgrades" type="button" class="secondary-btn">🛠️ Upgrades</button>
+              <button id="btn-share-over" type="button" class="secondary-btn" data-icon="share"><span>Share</span></button>
+              <button id="btn-over-upgrades" type="button" class="secondary-btn" data-icon="wrench"><span>Upgrades</span></button>
             </div>
-            <button id="btn-over-map" type="button" class="secondary-btn">🗺️ Stages</button>
+            <button id="btn-over-map" type="button" class="secondary-btn" data-icon="map"><span>Stages</span></button>
           </div>
         </div>
       </div>
@@ -352,7 +355,7 @@
     <!-- Desktop ATC Flight Strips Sidebar (hidden on mobile & native Android) -->
     <aside id="desktop-sidebar" class="desktop-sidebar" aria-label="ATC Flight Strips">
       <div class="side-head">
-        <span class="side-title">FLIGHT STRIPS</span>
+        <span class="side-title">Flight strips</span>
         <span id="side-count" class="side-badge">0 ACTIVE</span>
       </div>
 
@@ -370,8 +373,8 @@
           <div class="hk"><kbd>F</kbd><span>Fullscreen</span></div>
         </div>
         <div class="side-links">
-          <a href="./RunwayControl-v2.0.0.apk" download>📱 Android APK</a>
-          <span>•</span>
+          <a href="./RunwayControl-v2.0.0.apk" download>Android APK</a>
+          <span>·</span>
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a>
         </div>
       </div>
@@ -386,7 +389,7 @@
       </div>
       <div class="bottom-meta">
         <span id="active-count">0 active</span>
-        <span>•</span>
+        <span>·</span>
         <span>Best <strong id="best-val">0</strong></span>
       </div>
     </footer>

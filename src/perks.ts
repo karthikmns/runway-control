@@ -4,7 +4,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'chrono_battery',
     name: 'Chrono Radar Cell',
-    icon: '⏱️',
+    icon: 'timer',
     maxLevel: 3,
     costs: [180, 420, 820],
     summary: (lvl) =>
@@ -17,7 +17,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'tcas_shield',
     name: 'Auto-TCAS Override',
-    icon: '🛡️',
+    icon: 'shield',
     maxLevel: 3,
     costs: [250, 550, 980],
     summary: (lvl) =>
@@ -30,7 +30,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'wide_approach',
     name: 'ILS Wide-Beam Lock',
-    icon: '📡',
+    icon: 'radar',
     maxLevel: 3,
     costs: [160, 380, 740],
     summary: (lvl) =>
@@ -43,7 +43,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'emp_overclock',
     name: 'Tower EMP Jammer',
-    icon: '⚡',
+    icon: 'zap',
     maxLevel: 3,
     costs: [200, 460, 860],
     summary: (lvl) =>
@@ -56,7 +56,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'rapid_fire_crew',
     name: 'ARFF Rapid Fire Crew',
-    icon: '🚒',
+    icon: 'truck',
     maxLevel: 3,
     costs: [210, 480, 880],
     summary: (lvl) =>
@@ -69,7 +69,7 @@ export const UPGRADES: UpgradeDef[] = [
   {
     id: 'fuel_tankers',
     name: 'Reserve Fuel Tankers',
-    icon: '⛽',
+    icon: 'fuel',
     maxLevel: 3,
     costs: [170, 390, 760],
     summary: (lvl) =>
@@ -94,42 +94,42 @@ export const TACTICAL_PERKS: TacticalPerkDef[] = [
   {
     id: 'perk_chrono_refill',
     name: 'Overcharge Chrono',
-    icon: '⏱️',
+    icon: 'timer',
     tag: 'TACTICAL',
     description: 'Instantly refill Slow-Mo to 100% and double recharge speed this run.',
   },
   {
     id: 'perk_tcas_charge',
     name: 'Emergency TCAS Shield',
-    icon: '🛡️',
+    icon: 'shield',
     tag: 'DEFENSE',
     description: 'Gain +1 Auto-TCAS mid-air collision save for this stage.',
   },
   {
     id: 'perk_score_surge',
     name: 'Radar Telemetry Boost',
-    icon: '📈',
+    icon: 'trend',
     tag: 'SCORE',
     description: '+35% score & ATC Credits on all remaining landings this run.',
   },
   {
     id: 'perk_calm_skies',
     name: 'Weather Dispersal',
-    icon: '🌤️',
+    icon: 'cloud',
     tag: 'CONTROL',
     description: 'Shrink storm cells by 35% and clear active rogue drones immediately.',
   },
   {
     id: 'perk_fuel_drop',
     name: 'Aerial Refuel Drop',
-    icon: '⛽',
+    icon: 'fuel',
     tag: 'SUPPORT',
     description: 'Refill +15s fuel on all airborne low-fuel & Mayday aircraft.',
   },
   {
     id: 'perk_repair_life',
     name: 'Tower Reinforcement',
-    icon: '❤️',
+    icon: 'heart',
     tag: 'RECOVERY',
     description: 'Restore +1 Life (or +500 bonus points if already at full lives).',
   },

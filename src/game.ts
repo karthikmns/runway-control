@@ -299,6 +299,7 @@ export class RunwayGameEngine {
     audio.init();
     haptics.light();
     this.hasStarted = true;
+    this.isPaused = false;
     if (this.aircraft.length === 0) {
       this.spawnPlaneImmediate();
     }
@@ -326,7 +327,7 @@ export class RunwayGameEngine {
       this.slowMoActive = true;
       audio.playSlowMoOn();
       haptics.lock();
-      this.showBanner('⏱️ CHRONO RADAR ACTIVE (0.35x)', 'info');
+      this.showBanner('CHRONO RADAR ACTIVE (0.35x)', 'info');
     } else {
       audio.playMismatch();
     }
@@ -431,15 +432,15 @@ export class RunwayGameEngine {
       case 'perk_chrono_refill':
         this.slowMoCharge = 1;
         this.runChronoBoost = true;
-        this.showBanner('⏱️ CHRONO OVERCHARGED — 2x RECHARGE!', 'info');
+        this.showBanner('CHRONO OVERCHARGED — 2x RECHARGE!', 'info');
         break;
       case 'perk_tcas_charge':
         this.tcasShields += 1;
-        this.showBanner(`🛡️ +1 AUTO-TCAS SHIELD (${this.tcasShields} READY)`, 'success');
+        this.showBanner(`+1 AUTO-TCAS SHIELD (${this.tcasShields} READY)`, 'success');
         break;
       case 'perk_score_surge':
         this.runScoreMult += 0.35;
-        this.showBanner('📈 TELEMETRY BOOST: +35% SCORE & CREDITS!', 'success');
+        this.showBanner('TELEMETRY BOOST: +35% SCORE & CREDITS!', 'success');
         break;
       case 'perk_calm_skies':
         for (const s of this.storms) s.radius = Math.max(24, s.radius * 0.65);
@@ -448,7 +449,7 @@ export class RunwayGameEngine {
           h.alive = false;
         }
         this.hazards = [];
-        this.showBanner('🌤️ SKIES CLEARED — STORMS SHRUNK & DRONES SWEPT!', 'info');
+        this.showBanner('SKIES CLEARED — STORMS SHRUNK & DRONES SWEPT!', 'info');
         break;
       case 'perk_fuel_drop':
         for (const p of this.aircraft) {
@@ -457,16 +458,16 @@ export class RunwayGameEngine {
             this.particles.spawnFloatingText(p.x, p.y - 24, '+15s FUEL', '#34d399');
           }
         }
-        this.showBanner('⛽ AERIAL REFUEL COMPLETE!', 'success');
+        this.showBanner('AERIAL REFUEL COMPLETE!', 'success');
         break;
       case 'perk_repair_life':
         if (this.lives < this.maxLives) {
           this.lives += 1;
-          this.showBanner('❤️ +1 TOWER LIFE RESTORED!', 'success');
+          this.showBanner('+1 TOWER LIFE RESTORED!', 'success');
         } else {
           this.score += 500;
           this.runCredits += 40;
-          this.showBanner('★ FULL LIVES BONUS: +500 PTS & +40 🪙!', 'success');
+          this.showBanner('★ FULL LIVES BONUS: +500 PTS & +40 CREDITS!', 'success');
         }
         break;
     }
@@ -1091,11 +1092,11 @@ export class RunwayGameEngine {
     if (spec.isMayday) {
       audio.playMaydayAlert();
       haptics.warn();
-      this.showBanner('🔥 MAYDAY ENGINE FIRE! CLEAR ANY RUNWAY — ARFF READY!', 'danger');
+      this.showBanner('MAYDAY ENGINE FIRE! CLEAR ANY RUNWAY — ARFF READY!', 'danger');
     } else {
       audio.playIncoming();
       if (spec.lowFuel) {
-        this.showBanner('⛽ EMERGENCY LOW-FUEL FLIGHT INBOUND!', 'warn');
+        this.showBanner('EMERGENCY LOW-FUEL FLIGHT INBOUND!', 'warn');
       }
     }
   }
@@ -1112,7 +1113,7 @@ export class RunwayGameEngine {
     for (const ft of this.fireTrucks) {
       ft.dispatch(plane);
     }
-    this.showBanner(`🚒 ARFF FIRE CREW FOAMING RWY ${zone.name}!`, 'warn');
+    this.showBanner(`ARFF FIRE CREW FOAMING RWY ${zone.name}!`, 'warn');
     this.setATC(`${plane.id} emergency stop on ${zone.name} — Fire Trucks dispatched!`);
   }
 
@@ -1159,7 +1160,7 @@ export class RunwayGameEngine {
 
     audio.playLandSuccess(this.streak);
     const label = plane.isMayday
-      ? `🚒 MAYDAY SAVED +${pts}`
+      ? `MAYDAY SAVED +${pts}`
       : mult > 1
         ? `+${pts} (${mult}x)`
         : `+${pts}`;
@@ -1431,7 +1432,7 @@ export class RunwayGameEngine {
         audio.playWindShift();
         haptics.warn();
         this.showBanner(
-          `💨 WIND SHIFT! RUNWAYS REVERSED (${this.windReversed ? '270°' : '090°'})`,
+          `WIND SHIFT! RUNWAYS REVERSED (${this.windReversed ? '270°' : '090°'})`,
           'warn'
         );
         for (const p of this.aircraft) {
@@ -1454,7 +1455,7 @@ export class RunwayGameEngine {
         if (available.length > 0) {
           const z = available[Math.floor(Math.random() * available.length)];
           this.outbounds.push(new OutboundFlight(z));
-          this.showBanner(`🛫 OUTBOUND READY ON RWY ${z.name} — TAP TO LAUNCH!`, 'info');
+          this.showBanner(`OUTBOUND READY ON RWY ${z.name} — TAP TO LAUNCH!`, 'info');
           this.outboundTimer = 11 + Math.random() * 5;
         }
       }
@@ -1482,10 +1483,10 @@ export class RunwayGameEngine {
         this.hazards.push(hazard);
         if (kind === 'ufo') {
           audio.playUfoWarble();
-          this.showBanner('🛸 UNIDENTIFIED UFO ON RADAR — TAP TO EMP!', 'warn');
+          this.showBanner('UNIDENTIFIED UFO ON RADAR — TAP TO EMP!', 'warn');
         } else {
           audio.playIncoming();
-          this.showBanner('🤖 ROGUE DRONE INTRUSION — TAP TO EMP JAM!', 'warn');
+          this.showBanner('ROGUE DRONE INTRUSION — TAP TO EMP JAM!', 'warn');
         }
         this.hazardTimer = 15 + Math.random() * 8;
         this.hudDirty = true;
@@ -1652,9 +1653,9 @@ export class RunwayGameEngine {
             const mx = (a.x + b.x) / 2;
             const my = (a.y + b.y) / 2;
             this.particles.spawnRing(mx, my, 76, '#38bdf8', 0.5);
-            this.particles.spawnFloatingText(mx, my - 20, '🛡️ AUTO-TCAS SAVED!', '#38bdf8');
+            this.particles.spawnFloatingText(mx, my - 20, 'AUTO-TCAS SAVED!', '#38bdf8');
             this.showBanner(
-              `🛡️ AUTO-TCAS COLLISION AVOIDED! (${this.tcasShields} LEFT)`,
+              `AUTO-TCAS COLLISION AVOIDED! (${this.tcasShields} LEFT)`,
               'success'
             );
             this.setATC(`Auto-TCAS separated ${a.id} & ${b.id}!`);

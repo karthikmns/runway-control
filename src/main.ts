@@ -18,6 +18,7 @@ import type {
   StageDef,
   TacticalPerkDef,
 } from './types';
+import { icon, setIconLabel, hydrateIcons } from './icons';
 
 function diffClass(diff: DifficultyTier): string {
   if (diff === 'SUPER COMPLEX') return 'diff-SUPER';
@@ -26,21 +27,24 @@ function diffClass(diff: DifficultyTier): string {
 }
 
 function getFeatureBadges(stage: StageDef): string[] {
-  const tags: string[] = [];
-  if (stage.features.maydayEmergencies) tags.push('🔥 Mayday + Fire Crew');
-  if (stage.features.rogueDrones) tags.push('🤖 Rogue Drones');
-  if (stage.features.ufoEvents) tags.push('🛸 UFO Sightings');
-  if (stage.features.storms) tags.push(`⛈️ ${stage.features.storms} Storms`);
-  if (stage.features.windShifts) tags.push('💨 Wind Shifts');
-  if (stage.features.outboundTakeoffs) tags.push('🛫 Outbound Takeoffs');
-  if (stage.features.movingCarrier) tags.push('⚓ Moving Carrier');
-  if (stage.features.dayToNight) tags.push('🌙 Nightfall');
-  if (stage.features.heavyCargo) tags.push('✈️ Heavy Cargo');
-  if (stage.features.lowFuel) tags.push('⛽ Low Fuel');
-  if (stage.features.vipJets) tags.push('★ VIP Jets');
-  if (tags.length === 0) tags.push('⟳ Double-Tap Orbit', '⏱️ Chrono Slow-Mo');
-  return tags;
+  const tags: Array<[string, string]> = [];
+  if (stage.features.maydayEmergencies) tags.push(['flame', 'Mayday + fire crew']);
+  if (stage.features.rogueDrones) tags.push(['zap', 'Rogue drones']);
+  if (stage.features.ufoEvents) tags.push(['radar', 'UFO sightings']);
+  if (stage.features.storms) tags.push(['cloud', `${stage.features.storms} storm cells`]);
+  if (stage.features.windShifts) tags.push(['refresh', 'Wind shifts']);
+  if (stage.features.outboundTakeoffs) tags.push(['arrow', 'Departures']);
+  if (stage.features.movingCarrier) tags.push(['radar', 'Moving carrier']);
+  if (stage.features.dayToNight) tags.push(['timer', 'Nightfall']);
+  if (stage.features.heavyCargo) tags.push(['truck', 'Heavy cargo']);
+  if (stage.features.lowFuel) tags.push(['fuel', 'Low fuel']);
+  if (stage.features.vipJets) tags.push(['trend', 'VIP jets']);
+  if (tags.length === 0) tags.push(['orbit', 'Double-tap to hold'], ['timer', 'Slow-mo']);
+  return tags.map(([ic, label]) => `${icon(ic)}<span>${label}</span>`);
 }
+
+const starsHtml = (n: number) =>
+  [0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('');
 
 async function bootstrap() {
   if (Capacitor.isNativePlatform()) {
@@ -182,7 +186,11 @@ async function bootstrap() {
     btnOverMap: $<HTMLButtonElement>('btn-over-map'),
   };
 
-  dom.btnSound.textContent = audio.enabled ? '🔊' : '🔇';
+  hydrateIcons();
+  const setSoundIcon = () => setIconLabel(dom.btnSound, audio.enabled ? 'volume' : 'mute');
+  const setPauseIcon = (paused: boolean) => setIconLabel(dom.btnPause, paused ? 'play' : 'pause');
+  setSoundIcon();
+  setPauseIcon(false);
 
   const closeAllModals = () => {
     dom.introModal.classList.remove('active');
@@ -199,7 +207,7 @@ async function bootstrap() {
     dom.introBadge.textContent = stage.isDaily
       ? `DAILY OPS • ${stage.dailyDateKey}`
       : `STAGE ${stage.id} • ${stage.difficulty}`;
-    dom.introCredits.textContent = `🪙 ${store.data.credits}`;
+    dom.introCredits.innerHTML = `${icon('coin')}<span>${store.data.credits}</span>`;
     dom.introTitle.textContent = stage.name;
     const goalText = stage.targetLaunches
       ? `Goal: ${stage.targetLandings} Land + ${stage.targetLaunches} Launch`
@@ -239,9 +247,9 @@ async function bootstrap() {
     const myCs = sanitizeCallsign(store.data.callsign);
     entries.forEach((entry, idx) => {
       const rank = idx + 1;
-      const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+      const medal = String(rank).padStart(2, '0');
       const row = document.createElement('div');
-      row.className = `lb-row${myCs && entry.callsign === myCs ? ' me' : ''}`;
+      row.className = `lb-row${rank <= 3 ? ` podium p${rank}` : ''}${myCs && entry.callsign === myCs ? ' me' : ''}`;
       row.innerHTML = `
         <div class="lb-rank">${medal}</div>
         <div>
@@ -282,11 +290,11 @@ async function bootstrap() {
   const isDevMode = new URLSearchParams(window.location.search).get('dev') === '1';
 
   const renderHub = () => {
-    dom.totalStarsLabel.textContent = `★ ${store.totalStars()} / ${STAGES.length * 3} Stars • 🪙 ${store.data.credits} Credits`;
-    dom.upgradeCreditsVal.textContent = `🪙 ${store.data.credits}`;
+    dom.totalStarsLabel.textContent = `${store.totalStars()} / ${STAGES.length * 3} stars · ${store.data.credits} credits`;
+    dom.upgradeCreditsVal.innerHTML = `${icon('coin')}<span>${store.data.credits}</span>`;
     if (isDevMode) {
       dom.btnUnlockAll.style.display = 'inline-block';
-      dom.btnUnlockAll.textContent = store.data.unlockAllDev ? '🔒 Lock Progress' : '🔓 Unlock All';
+      dom.btnUnlockAll.textContent = store.data.unlockAllDev ? 'Lock Progress' : 'Unlock All';
     } else {
       dom.btnUnlockAll.style.display = 'none';
     }
@@ -299,14 +307,14 @@ async function bootstrap() {
     const dailyBest = store.getDailyBest(todayKey);
     const tierTag =
       highestUnlocked <= 3
-        ? 'CADET TIER • SCALES AFTER STAGE 3'
+        ? 'Cadet tier'
         : highestUnlocked <= 7
-          ? 'VETERAN TIER'
-          : 'ACE TIER';
-    dom.dailyKicker.textContent = `🔥 DAILY OPS • ${tierTag} • 2X CREDITS`;
+          ? 'Veteran tier'
+          : 'Ace tier';
+    dom.dailyKicker.textContent = `Daily Ops · ${tierTag} · 2× credits`;
     dom.dailyTitle.textContent = `${dailyStage.name}${clearedToday ? ' ✓' : ''}`;
-    dom.dailyMutators.textContent = `${dailyStage.dailyMutators?.join(' • ') ?? ''}${
-      dailyBest > 0 ? ` • Best ${dailyBest}` : ''
+    dom.dailyMutators.textContent = `${dailyStage.dailyMutators?.join(' · ') ?? ''}${
+      dailyBest > 0 ? ` · Best ${dailyBest}` : ''
     }`;
     dom.btnPlayDaily.textContent = clearedToday ? 'Replay Daily' : 'Play Daily';
 
@@ -320,18 +328,16 @@ async function bootstrap() {
       btn.className = `stage-tile${unlocked ? '' : ' locked'}${
         !engine.stage.isDaily && engine.stage.id === st.id ? ' active-stage' : ''
       }`;
-      const starsStr = rec.stars > 0 ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
       btn.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
-          <span style="font-size:11.5px;font-weight:900;">${unlocked ? '' : '🔒 '}${st.id}. ${st.name}</span>
-          <span style="font-size:11px;color:${rec.stars > 0 ? '#d97706' : '#94a3b8'};">${starsStr}</span>
+        <div class="st-top">
+          <span class="st-num">${String(st.id).padStart(2, '0')}</span>
+          <span class="st-stars">${unlocked ? starsHtml(rec.stars) : icon('lock')}</span>
         </div>
-        <div style="font-size:10.5px;color:#475569;">${st.subtitle}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+        <div class="st-name">${st.name}</div>
+        <div class="st-sub">${st.subtitle}</div>
+        <div class="st-foot">
           <span class="diff-badge ${diffClass(st.difficulty)}">${st.difficulty}</span>
-          <span style="font-size:9.5px;font-family:monospace;color:#64748b;">${
-            rec.bestScore > 0 ? `Best ${rec.bestScore}` : `${st.targetLandings} flights`
-          }</span>
+          <span class="st-best">${rec.bestScore > 0 ? `Best ${rec.bestScore}` : `${st.targetLandings} flights`}</span>
         </div>
       `;
       if (unlocked) {
@@ -360,7 +366,7 @@ async function bootstrap() {
       row.innerHTML = `
         <div class="upg-info">
           <div class="upg-title-row">
-            <span>${u.icon}</span>
+            <span class="upg-ico">${icon(u.icon)}</span>
             <span>${u.name}</span>
             <span class="upg-pips">${pips}</span>
           </div>
@@ -372,7 +378,8 @@ async function bootstrap() {
       buyBtn.type = 'button';
       buyBtn.className = `upg-buy-btn${isMax ? ' maxed' : ''}`;
       buyBtn.disabled = !canBuy && !isMax;
-      buyBtn.textContent = isMax ? 'MAXED' : `🪙 ${cost}`;
+      if (isMax) buyBtn.textContent = 'Maxed';
+      else buyBtn.innerHTML = `${icon('coin')}<span>${cost}</span>`;
       if (!isMax) {
         buyBtn.addEventListener('click', () => {
           audio.init();
@@ -399,14 +406,14 @@ async function bootstrap() {
       <div class="stat-card"><div class="stat-card-k">DRONES / UFOS EMP'D</div><div class="stat-card-v">${s.hazardsJammed}</div></div>
       <div class="stat-card"><div class="stat-card-k">BEST LANDING STREAK</div><div class="stat-card-v">${s.bestStreak}</div></div>
       <div class="stat-card"><div class="stat-card-k">DAILY OPS CLEARED</div><div class="stat-card-v">${s.dailyCompletedDates.length}</div></div>
-      <div class="stat-card"><div class="stat-card-k">ATC CREDITS</div><div class="stat-card-v">🪙 ${store.data.credits}</div></div>
+      <div class="stat-card"><div class="stat-card-k">ATC CREDITS</div><div class="stat-card-v">${store.data.credits}</div></div>
     `;
     dom.btnToggleHaptics.textContent = store.data.hapticsEnabled ? 'ON' : 'OFF';
   };
 
   const openHub = (tab: 'stages' | 'ranks' | 'upgrades' | 'stats' = 'stages') => {
     engine.isPaused = true;
-    dom.btnPause.textContent = '▶';
+    setPauseIcon(true);
     closeAllModals();
     setHubTab(tab);
     renderHub();
@@ -515,9 +522,9 @@ async function bootstrap() {
           el.className = 'flight-strip strip-hazard';
           el.innerHTML = `
             <div class="strip-row">
-              <span class="strip-id">${hz.kind === 'ufo' ? '🛸 UFO' : '🤖 DRONE'}</span>
+              <span class="strip-id">${hz.kind === 'ufo' ? 'UFO' : 'DRONE'}</span>
               <button type="button" class="strip-act-btn">${
-                hud.empCooldownRatio > 0.01 ? 'COOLING' : '⚡ EMP'
+                hud.empCooldownRatio > 0.01 ? 'COOLING' : 'EMP'
               }</button>
             </div>
             <div class="strip-sub">Hostile airspace intruder • ${hz.lifeSec}s</div>
@@ -535,7 +542,7 @@ async function bootstrap() {
           el.className = 'flight-strip strip-outbound';
           el.innerHTML = `
             <div class="strip-row">
-              <span class="strip-id">🛫 ${dep.id}</span>
+              <span class="strip-id">DEP ${dep.id}</span>
               <button type="button" class="strip-act-btn">LAUNCH</button>
             </div>
             <div class="strip-row">
@@ -564,13 +571,13 @@ async function bootstrap() {
             pillText = 'TCAS!';
           } else if (fl.isMayday) {
             pillCls = 'danger';
-            pillText = `🔥 ${fl.fuelSec}s`;
+            pillText = `MAYDAY ${fl.fuelSec}s`;
           } else if (fl.lowFuel) {
             pillCls = fl.fuelSec < 9 ? 'danger' : 'warn';
-            pillText = `⛽ ${fl.fuelSec}s`;
+            pillText = `FUEL ${fl.fuelSec}s`;
           } else if (fl.state === 'orbiting') {
             pillCls = 'orbit';
-            pillText = '⟳ ORBIT';
+            pillText = 'HOLDING';
           } else if (fl.state === 'approaching' || fl.state === 'landing') {
             pillCls = 'final';
             pillText = fl.lockedZoneName ? `FINAL ${fl.lockedZoneName}` : 'FINAL';
@@ -595,7 +602,7 @@ async function bootstrap() {
               ${
                 fl.state !== 'landing' && fl.state !== 'foam_hold'
                   ? `<button type="button" class="strip-act-btn">${
-                      fl.state === 'orbiting' ? 'Resume' : '⟳ Orbit'
+                      fl.state === 'orbiting' ? 'Resume' : 'Hold'
                     }</button>`
                   : ''
               }
@@ -627,7 +634,7 @@ async function bootstrap() {
       card.className = 'perk-card tap-guarded';
       card.innerHTML = `
         <div class="perk-top">
-          <span class="perk-ico">${p.icon}</span>
+          <span class="perk-ico">${icon(p.icon)}</span>
           <span class="perk-tag">${p.tag}</span>
         </div>
         <div class="perk-name">${p.name}</div>
@@ -651,7 +658,7 @@ async function bootstrap() {
   const SHARE_URL = 'https://runwaycontrolgame.com';
 
   const triggerShare = async (btn: HTMLButtonElement, text: string, source: string) => {
-    const originalLabel = btn.textContent ?? '↗ Share';
+    const originalLabel = btn.innerHTML;
     const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
     if (gtagFn) {
       gtagFn('event', 'share', { method: 'web_share', content_type: source });
@@ -667,10 +674,10 @@ async function bootstrap() {
     const fullText = `${text} ${SHARE_URL}`;
     try {
       await navigator.clipboard.writeText(fullText);
-      btn.textContent = btn === dom.btnShare ? '✓' : '✓ Copied!';
-      engine.showBanner('🔗 Link copied — paste to share!', 'success');
+      setIconLabel(btn, 'check', btn === dom.btnShare ? '' : 'Copied');
+      engine.showBanner('Link copied — paste to share', 'success');
       window.setTimeout(() => {
-        btn.textContent = originalLabel;
+        btn.innerHTML = originalLabel;
       }, 1800);
     } catch {
       window.prompt('Copy link to share:', fullText);
@@ -713,15 +720,15 @@ async function bootstrap() {
       const rankParts: string[] = [];
       if (res.dailyRank) rankParts.push(`#${res.dailyRank} Today`);
       if (res.allTimeRank) rankParts.push(`#${res.allTimeRank} All-Time`);
-      btn.textContent = '✓ Posted';
+      setIconLabel(btn, 'check', 'Posted');
       msgEl.className = 'lb-msg';
       msgEl.textContent =
         rankParts.length > 0
-          ? `🏆 Ranked ${rankParts.join(' • ')}!`
-          : '✓ Score submitted to Global Tower!';
+          ? `Ranked ${rankParts.join(' · ')}`
+          : 'Score posted to the global board';
     } else {
       btn.disabled = false;
-      btn.textContent = '🏆 Post Score';
+      btn.textContent = 'Post Score';
       msgEl.className = 'lb-msg err';
       msgEl.textContent = res.error ?? 'Could not post score.';
     }
@@ -730,25 +737,25 @@ async function bootstrap() {
   const showStageClear = (sum: RunSummary) => {
     lastSummary = sum;
     closeAllModals();
-    dom.clearStars.textContent = '★'.repeat(sum.stars) + '☆'.repeat(3 - sum.stars);
+    dom.clearStars.innerHTML = starsHtml(sum.stars);
     dom.clearTitle.textContent = sum.stage.isDaily
-      ? 'DAILY OPS CLEARED!'
-      : `STAGE ${sum.stage.id} CLEARED!`;
+      ? 'Daily Ops cleared'
+      : `Stage ${sum.stage.id} cleared`;
     dom.clearSub.textContent = `${sum.stage.name} complete with ${sum.stars}/3 stars.`;
     dom.clearScore.textContent = String(sum.score);
     dom.clearLandings.textContent = String(sum.landings);
-    dom.clearCredits.textContent = `+${sum.creditsEarned} 🪙`;
+    dom.clearCredits.textContent = `+${sum.creditsEarned}`;
     dom.clearSpecial.textContent = `${sum.maydaysSaved} / ${sum.hazardsJammed}`;
     dom.inputClearCallsign.value = store.data.callsign;
     dom.btnSubmitClear.disabled = false;
-    dom.btnSubmitClear.textContent = '🏆 Post Score';
+    dom.btnSubmitClear.textContent = 'Post Score';
     dom.clearLbMsg.textContent = '';
 
     const hasNext = !sum.stage.isDaily && sum.stage.id < STAGES.length;
     dom.btnNextStage.style.display = hasNext ? 'block' : 'none';
     if (hasNext) {
       const next = STAGES[sum.stage.id];
-      dom.btnNextStage.textContent = `Next: Stage ${next.id} — ${next.name} →`;
+      setIconLabel(dom.btnNextStage, 'arrow', `Next · ${next.name}`);
     }
     dom.clearModal.classList.add('active');
   };
@@ -759,11 +766,11 @@ async function bootstrap() {
     dom.overReason.textContent = sum.reason ?? 'Airspace closed';
     dom.overScore.textContent = String(sum.score);
     dom.overLandings.textContent = String(sum.landings);
-    dom.overCredits.textContent = `+${sum.creditsEarned} 🪙`;
+    dom.overCredits.textContent = `+${sum.creditsEarned}`;
     dom.overStreak.textContent = String(sum.maxStreak);
     dom.inputOverCallsign.value = store.data.callsign;
     dom.btnSubmitOver.disabled = sum.score < 100 || sum.landings < 1;
-    dom.btnSubmitOver.textContent = '🏆 Post Score';
+    dom.btnSubmitOver.textContent = 'Post Score';
     dom.overLbMsg.textContent = '';
     dom.gameoverModal.classList.add('active');
   };
@@ -828,7 +835,7 @@ async function bootstrap() {
   });
   dom.btnStartStage.addEventListener('click', () => {
     closeAllModals();
-    dom.btnPause.textContent = '⏸';
+    setPauseIcon(false);
     engine.startCurrentStage();
   });
 
@@ -854,7 +861,7 @@ async function bootstrap() {
     dom.hubModal.classList.remove('active');
     if (engine.hasStarted && !engine.isGameOver && !engine.isStageCleared && !engine.isPerkDraftOpen) {
       engine.isPaused = false;
-      dom.btnPause.textContent = '⏸';
+      setPauseIcon(false);
     } else if (!engine.hasStarted) {
       showIntro(engine.stage);
     }
@@ -882,19 +889,19 @@ async function bootstrap() {
 
   dom.btnEndless.addEventListener('click', () => {
     closeAllModals();
-    dom.btnPause.textContent = '⏸';
+    setPauseIcon(false);
     engine.continueEndless();
   });
 
   dom.btnReplayClear.addEventListener('click', () => {
     closeAllModals();
-    dom.btnPause.textContent = '⏸';
+    setPauseIcon(false);
     engine.resetRunState(true);
   });
 
   dom.btnRetry.addEventListener('click', () => {
     closeAllModals();
-    dom.btnPause.textContent = '⏸';
+    setPauseIcon(false);
     engine.resetRunState(true);
   });
 
@@ -907,11 +914,11 @@ async function bootstrap() {
     audio.init();
     audio.enabled = !audio.enabled;
     store.setSoundEnabled(audio.enabled);
-    dom.btnSound.textContent = audio.enabled ? '🔊' : '🔇';
+    setSoundIcon();
   });
 
   const syncPauseModal = (paused: boolean) => {
-    dom.btnPause.textContent = paused ? '▶' : '⏸';
+    setPauseIcon(paused);
     if (paused && engine.hasStarted && !engine.isGameOver && !engine.isStageCleared && !engine.isPerkDraftOpen) {
       dom.pauseStageSub.textContent = engine.stage.isDaily
         ? `${engine.stage.name} • Landings: ${engine.landings}/${engine.stage.targetLandings}`
@@ -936,7 +943,7 @@ async function bootstrap() {
 
   dom.btnRestartPause.addEventListener('click', () => {
     closeAllModals();
-    dom.btnPause.textContent = '⏸';
+    setPauseIcon(false);
     engine.resetRunState(true);
   });
 

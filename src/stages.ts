@@ -859,19 +859,19 @@ export function buildDailyChallengeStage(
   const base = templatePool[Math.floor(rng() * templatePool.length)];
 
   const cadetMutators: { label: string; apply: (f: StageDef['features']) => void }[] = [
-    { label: '⛽ Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
-    { label: '🔥 Mayday Rescue', apply: (f) => { f.maydayEmergencies = true; } },
-    { label: '🤖 Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
+    { label: 'Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
+    { label: 'Mayday Rescue', apply: (f) => { f.maydayEmergencies = true; } },
+    { label: 'Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
   ];
 
   const fullMutators: { label: string; apply: (f: StageDef['features']) => void }[] = [
-    { label: '🔥 Mayday Surge', apply: (f) => { f.maydayEmergencies = true; } },
-    { label: '🛸 UFO Watch', apply: (f) => { f.ufoEvents = true; } },
-    { label: '🤖 Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
-    { label: '⛈️ Storm Cells', apply: (f) => { f.storms = tier === 'ACE' ? 2 : 1; } },
-    { label: '💨 Crosswind Flips', apply: (f) => { f.windShifts = true; } },
-    { label: '🌙 Twilight Blackout', apply: (f) => { f.dayToNight = true; } },
-    { label: '⛽ Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
+    { label: 'Mayday Surge', apply: (f) => { f.maydayEmergencies = true; } },
+    { label: 'UFO Watch', apply: (f) => { f.ufoEvents = true; } },
+    { label: 'Drone Swarm', apply: (f) => { f.rogueDrones = true; } },
+    { label: 'Storm Cells', apply: (f) => { f.storms = tier === 'ACE' ? 2 : 1; } },
+    { label: 'Crosswind Flips', apply: (f) => { f.windShifts = true; } },
+    { label: 'Twilight Blackout', apply: (f) => { f.dayToNight = true; } },
+    { label: 'Fuel Crunch', apply: (f) => { f.lowFuel = true; } },
   ];
 
   const mutatorSource = tier === 'CADET' ? cadetMutators : fullMutators;

@@ -1017,7 +1017,7 @@ export class Aircraft {
       label = 'FOAMING...';
       bg = '#0284c7';
     } else if (this.isMayday) {
-      label = `🔥 MAYDAY ${Math.ceil(this.fuel)}s`;
+      label = `MAYDAY ${Math.ceil(this.fuel)}s`;
       bg = '#dc2626';
     } else if (this.lowFuel) {
       label = `FUEL ${Math.ceil(this.fuel)}s`;
@@ -1309,7 +1309,7 @@ export class RogueHazard {
       ctx.roundRect(-24, -29, 48, 13, 4);
       ctx.fill();
       ctx.fillStyle = '#2dd4bf';
-      ctx.fillText('⚡ UFO', 0, -19.5);
+      ctx.fillText('UFO', 0, -19.5);
     } else {
       // Rogue Drone exclusion ring
       ctx.strokeStyle = `rgba(239, 68, 68, ${0.55 + pulse * 0.35})`;
@@ -1368,7 +1368,7 @@ export class RogueHazard {
       ctx.roundRect(-24, -27, 48, 13, 4);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText('⚡ DRONE', 0, -17.5);
+      ctx.fillText('DRONE', 0, -17.5);
     }
 
     ctx.restore();
