@@ -262,6 +262,8 @@ export interface HudSnapshot {
   hazardStrips: HazardStripItem[];
 }
 
+export type RunLogEvent = 'L' | 'M' | 'X';
+
 export interface RunSummary {
   stage: StageDef;
   score: number;
@@ -272,5 +274,9 @@ export interface RunSummary {
   maxStreak: number;
   creditsEarned: number;
   stars: number;
+  cleared: boolean;
+  lives: number;
+  maxLives: number;
+  runLog: RunLogEvent[];
   reason?: string;
 }

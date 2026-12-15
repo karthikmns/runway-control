@@ -25,6 +25,7 @@ import type {
   AircraftType,
   HudSnapshot,
   Point,
+  RunLogEvent,
   RunSummary,
   RuntimeLandingZone,
   StageDef,
@@ -97,6 +98,7 @@ export class RunwayGameEngine {
   maxStreak = 0;
   maydaysSaved = 0;
   hazardsJammed = 0;
+  private runLog: RunLogEvent[] = [];
 
   endlessMode = false;
   isPaused = false;
@@ -242,6 +244,7 @@ export class RunwayGameEngine {
     this.nextPerkLandingMilestone = Math.max(5, Math.floor(this.stage.targetLandings * 0.5));
 
     this.aircraft = [];
+    this.runLog = [];
     this.incomingAlerts = [];
     this.outbounds = [];
     this.hazards = [];
@@ -1147,6 +1150,7 @@ export class RunwayGameEngine {
     const vipBonus = plane.isVip ? 180 : 0;
     const maydayBonus = plane.isMayday ? 500 + fireLvl * 120 : 0;
     if (plane.isMayday) this.maydaysSaved += 1;
+    this.runLog.push(plane.isMayday ? 'M' : 'L');
 
     const pts = Math.round(
       (plane.spec.points + fuelBonus + vipBonus + maydayBonus) * mult * this.runScoreMult
@@ -1230,6 +1234,10 @@ export class RunwayGameEngine {
         maxStreak: this.maxStreak,
         creditsEarned: this.runCredits,
         stars,
+        cleared: true,
+        lives: this.lives,
+        maxLives: this.maxLives,
+        runLog: [...this.runLog],
       });
       return;
     }
@@ -1256,6 +1264,7 @@ export class RunwayGameEngine {
     this.particles.spawnExplosion(x, y);
     this.lives -= 1;
     this.streak = 0;
+    this.runLog.push('X');
     this.shakeTimer = 0.45;
     this.setATC(reason);
     this.hudDirty = true;
@@ -1284,6 +1293,10 @@ export class RunwayGameEngine {
         maxStreak: this.maxStreak,
         creditsEarned: this.runCredits,
         stars: 0,
+        cleared: false,
+        lives: 0,
+        maxLives: this.maxLives,
+        runLog: [...this.runLog],
         reason,
       });
     }

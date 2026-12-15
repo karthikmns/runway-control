@@ -19,6 +19,15 @@ import type {
   TacticalPerkDef,
 } from './types';
 import { icon, setIconLabel, hydrateIcons } from './icons';
+import {
+  BASE_SHARE_URL,
+  type ChallengeInfo,
+  buildChallengeUrl,
+  buildShareCardText,
+  challengeMatchesStage,
+  parseChallengeFromUrl,
+  renderSharePreviewHtml,
+} from './share';
 
 function diffClass(diff: DifficultyTier): string {
   if (diff === 'SUPER COMPLEX') return 'diff-SUPER';
@@ -125,6 +134,7 @@ async function bootstrap() {
     introCredits: $<HTMLElement>('intro-credits'),
     introTitle: $<HTMLElement>('intro-title'),
     introSub: $<HTMLElement>('intro-sub'),
+    introChallenge: $<HTMLElement>('intro-challenge'),
     introTags: $<HTMLElement>('intro-tags'),
     introTip: $<HTMLElement>('intro-tip'),
     btnStartStage: $<HTMLButtonElement>('btn-start-stage'),
@@ -173,10 +183,12 @@ async function bootstrap() {
     clearStars: $<HTMLElement>('clear-stars'),
     clearTitle: $<HTMLElement>('clear-title'),
     clearSub: $<HTMLElement>('clear-sub'),
+    clearChallenge: $<HTMLElement>('clear-challenge'),
     clearScore: $<HTMLElement>('clear-score'),
     clearLandings: $<HTMLElement>('clear-landings'),
     clearCredits: $<HTMLElement>('clear-credits'),
     clearSpecial: $<HTMLElement>('clear-special'),
+    clearSharePreview: $<HTMLElement>('clear-share-preview'),
     inputClearCallsign: $<HTMLInputElement>('input-clear-callsign'),
     btnSubmitClear: $<HTMLButtonElement>('btn-submit-clear'),
     clearLbMsg: $<HTMLElement>('clear-lb-msg'),
@@ -188,10 +200,12 @@ async function bootstrap() {
 
     gameoverModal: $<HTMLElement>('gameover-modal'),
     overReason: $<HTMLElement>('over-reason'),
+    overChallenge: $<HTMLElement>('over-challenge'),
     overScore: $<HTMLElement>('over-score'),
     overLandings: $<HTMLElement>('over-landings'),
     overCredits: $<HTMLElement>('over-credits'),
     overStreak: $<HTMLElement>('over-streak'),
+    overSharePreview: $<HTMLElement>('over-share-preview'),
     inputOverCallsign: $<HTMLInputElement>('input-over-callsign'),
     btnSubmitOver: $<HTMLButtonElement>('btn-submit-over'),
     overLbMsg: $<HTMLElement>('over-lb-msg'),
@@ -221,6 +235,10 @@ async function bootstrap() {
   };
 
   let hubReturnToTitle = false;
+  const activeChallenge: ChallengeInfo | null = parseChallengeFromUrl(
+    window.location.search,
+    STAGES.length
+  );
   const isCompact = () => window.innerWidth <= 560;
 
   const showTitle = () => {
@@ -250,6 +268,27 @@ async function bootstrap() {
       ? `Goal: ${stage.targetLandings} Land + ${stage.targetLaunches} Launch`
       : `Goal: ${stage.targetLandings} Landings`;
     dom.introSub.textContent = `${stage.subtitle} • ${goalText}`;
+
+    const matchesChallenge =
+      activeChallenge &&
+      ((activeChallenge.mode === 'daily' &&
+        stage.isDaily &&
+        stage.dailyDateKey === activeChallenge.dailyDateKey) ||
+        (activeChallenge.mode === 'stage' &&
+          !stage.isDaily &&
+          stage.id === activeChallenge.stageId));
+    if (matchesChallenge && activeChallenge) {
+      const from = activeChallenge.fromCallsign || 'A FRIEND';
+      dom.introChallenge.className = 'challenge-banner';
+      dom.introChallenge.textContent =
+        activeChallenge.targetScore > 0
+          ? `CHALLENGE FROM ${from} · BEAT ${activeChallenge.targetScore.toLocaleString()} PTS`
+          : `SHIFT CHALLENGE FROM ${from}`;
+      dom.introChallenge.hidden = false;
+    } else {
+      dom.introChallenge.hidden = true;
+    }
+
     dom.introTags.innerHTML = getFeatureBadges(stage)
       .map((t) => `<span class="ftag">${t}</span>`)
       .join('');
@@ -732,9 +771,15 @@ async function bootstrap() {
   };
 
   let lastSummary: RunSummary | null = null;
-  const SHARE_URL = 'https://runwaycontrolgame.com';
+  let lastRankText = '';
 
-  const triggerShare = async (btn: HTMLButtonElement, text: string, source: string) => {
+  const triggerShare = async (
+    btn: HTMLButtonElement,
+    text: string,
+    source: string,
+    url: string = BASE_SHARE_URL,
+    clipboardText?: string
+  ) => {
     const originalLabel = btn.innerHTML;
     const gtagFn = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
     if (gtagFn) {
@@ -742,23 +787,46 @@ async function bootstrap() {
     }
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Runway Control — Super ATC', text, url: SHARE_URL });
+        await navigator.share({ title: 'Runway Control — Super ATC', text, url });
         return;
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
     }
-    const fullText = `${text} ${SHARE_URL}`;
+    const fullText = clipboardText ?? `${text} ${url}`;
     try {
       await navigator.clipboard.writeText(fullText);
       setIconLabel(btn, 'check', btn === dom.btnShare ? '' : 'Copied');
-      engine.showBanner('Link copied — paste to share', 'success');
+      engine.showBanner(
+        clipboardText ? 'Flight log copied — paste to challenge friends' : 'Link copied — paste to share',
+        'success'
+      );
       window.setTimeout(() => {
         btn.innerHTML = originalLabel;
       }, 1800);
     } catch {
-      window.prompt('Copy link to share:', fullText);
+      window.prompt('Copy to share:', fullText);
     }
+  };
+
+  const renderChallengeVerdict = (el: HTMLElement, sum: RunSummary) => {
+    if (!activeChallenge || activeChallenge.targetScore <= 0 || !challengeMatchesStage(activeChallenge, sum)) {
+      el.hidden = true;
+      return;
+    }
+    const from = activeChallenge.fromCallsign || 'YOUR FRIEND';
+    const diff = sum.score - activeChallenge.targetScore;
+    if (diff > 0) {
+      el.className = 'challenge-banner beaten';
+      el.textContent = `CHALLENGE BEATEN · +${diff.toLocaleString()} PTS OVER ${from}`;
+    } else if (diff === 0) {
+      el.className = 'challenge-banner beaten';
+      el.textContent = `TIED ${from} AT ${sum.score.toLocaleString()} PTS`;
+    } else {
+      el.className = 'challenge-banner';
+      el.textContent = `${Math.abs(diff).toLocaleString()} PTS SHY OF ${from} (${activeChallenge.targetScore.toLocaleString()})`;
+    }
+    el.hidden = false;
   };
 
   const handleScoreSubmit = async (
@@ -798,6 +866,16 @@ async function bootstrap() {
       const rankParts: string[] = [];
       if (res.dailyRank) rankParts.push(`#${res.dailyRank} Today`);
       if (res.allTimeRank) rankParts.push(`#${res.allTimeRank} All-Time`);
+      lastRankText = res.dailyRank
+        ? `#${res.dailyRank} Today`
+        : res.allTimeRank
+          ? `#${res.allTimeRank} All-Time`
+          : '';
+      if (lastSummary) {
+        const html = renderSharePreviewHtml(lastSummary, lastRankText);
+        dom.clearSharePreview.innerHTML = html;
+        dom.overSharePreview.innerHTML = html;
+      }
       setIconLabel(btn, 'check', 'Posted');
       msgEl.className = 'lb-msg';
       msgEl.textContent =
@@ -814,16 +892,19 @@ async function bootstrap() {
 
   const showStageClear = (sum: RunSummary) => {
     lastSummary = sum;
+    lastRankText = '';
     closeAllModals();
     dom.clearStars.innerHTML = starsHtml(sum.stars);
     dom.clearTitle.textContent = sum.stage.isDaily
       ? 'Daily Ops cleared'
       : `Stage ${sum.stage.id} cleared`;
     dom.clearSub.textContent = `${sum.stage.name} complete with ${sum.stars}/3 stars.`;
+    renderChallengeVerdict(dom.clearChallenge, sum);
     dom.clearScore.textContent = String(sum.score);
     dom.clearLandings.textContent = String(sum.landings);
     dom.clearCredits.textContent = `+${sum.creditsEarned}`;
     dom.clearSpecial.textContent = `${sum.maydaysSaved} / ${sum.hazardsJammed}`;
+    dom.clearSharePreview.innerHTML = renderSharePreviewHtml(sum);
     dom.inputClearCallsign.value = store.data.callsign;
     dom.btnSubmitClear.disabled = false;
     dom.btnSubmitClear.textContent = 'Post Score';
@@ -840,12 +921,15 @@ async function bootstrap() {
 
   const showGameOver = (sum: RunSummary) => {
     lastSummary = sum;
+    lastRankText = '';
     closeAllModals();
     dom.overReason.textContent = sum.reason ?? 'Airspace closed';
+    renderChallengeVerdict(dom.overChallenge, sum);
     dom.overScore.textContent = String(sum.score);
     dom.overLandings.textContent = String(sum.landings);
     dom.overCredits.textContent = `+${sum.creditsEarned}`;
     dom.overStreak.textContent = String(sum.maxStreak);
+    dom.overSharePreview.innerHTML = renderSharePreviewHtml(sum);
     dom.inputOverCallsign.value = store.data.callsign;
     dom.btnSubmitOver.disabled = sum.score < 100 || sum.landings < 1;
     dom.btnSubmitOver.textContent = 'Post Score';
@@ -882,34 +966,34 @@ async function bootstrap() {
   dom.btnShare.addEventListener('click', () => {
     void triggerShare(
       dom.btnShare,
-      '✈️ Play Runway Control — 12-stage Air Traffic Control game (free, zero ads):',
+      'Play Runway Control — 12-stage Air Traffic Control game in your browser (free, zero ads):',
       'hud'
     );
   });
 
-  dom.btnShareClear.addEventListener('click', () => {
+  const shareRunSummary = (btn: HTMLButtonElement, source: string, callsignInput: HTMLInputElement) => {
     if (!lastSummary) return;
-    const stars = '★'.repeat(lastSummary.stars) + '☆'.repeat(3 - lastSummary.stars);
-    const label = lastSummary.stage.isDaily
-      ? `Daily Ops (${lastSummary.stage.dailyDateKey})`
-      : `Stage ${lastSummary.stage.id} (${lastSummary.stage.name})`;
-    void triggerShare(
-      dom.btnShareClear,
-      `✈️ Runway Control — ${label} Cleared! ${stars} • ${lastSummary.landings} landings • ${lastSummary.score} pts! Beat my score:`,
-      'stage_clear'
-    );
+    const cs = sanitizeCallsign(callsignInput.value) || store.data.callsign;
+    const challengeUrl = buildChallengeUrl(lastSummary, cs);
+    const shareTextNoUrl = buildShareCardText(lastSummary, {
+      callsign: cs,
+      rankText: lastRankText || undefined,
+      includeUrl: false,
+    });
+    const fullClipboardText = buildShareCardText(lastSummary, {
+      callsign: cs,
+      rankText: lastRankText || undefined,
+      includeUrl: true,
+    });
+    void triggerShare(btn, shareTextNoUrl, source, challengeUrl, fullClipboardText);
+  };
+
+  dom.btnShareClear.addEventListener('click', () => {
+    shareRunSummary(dom.btnShareClear, 'stage_clear', dom.inputClearCallsign);
   });
 
   dom.btnShareOver.addEventListener('click', () => {
-    if (!lastSummary) return;
-    const label = lastSummary.stage.isDaily
-      ? `Daily Ops`
-      : `Stage ${lastSummary.stage.id} (${lastSummary.stage.name})`;
-    void triggerShare(
-      dom.btnShareOver,
-      `✈️ Runway Control — Landed ${lastSummary.landings} planes (${lastSummary.score} pts) on ${label}! Can you beat me?`,
-      'game_over'
-    );
+    shareRunSummary(dom.btnShareOver, 'game_over', dom.inputOverCallsign);
   });
   dom.btnStartStage.addEventListener('click', () => {
     closeAllModals();
@@ -1209,9 +1293,32 @@ async function bootstrap() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  // Load the player's furthest unlocked stage behind the title screen
-  engine.loadStage(Math.min(STAGES.length, Math.max(1, store.data.highestUnlocked)), false);
-  showTitle();
+  // If arriving via a friend's challenge link, open that shift directly
+  if (activeChallenge?.mode === 'daily' && activeChallenge.dailyDateKey) {
+    const daily = buildDailyChallengeStage(
+      activeChallenge.dailyDateKey,
+      store.data.highestUnlocked
+    );
+    engine.loadStage(daily, false);
+    showIntro(daily);
+  } else if (
+    activeChallenge?.mode === 'stage' &&
+    activeChallenge.stageId &&
+    (activeChallenge.stageId <= store.data.highestUnlocked || store.data.unlockAllDev)
+  ) {
+    engine.loadStage(activeChallenge.stageId, false);
+    showIntro(engine.stage);
+  } else {
+    // Load the player's furthest unlocked stage behind the title screen
+    engine.loadStage(Math.min(STAGES.length, Math.max(1, store.data.highestUnlocked)), false);
+    showTitle();
+    if (activeChallenge?.mode === 'stage' && activeChallenge.stageId) {
+      engine.showBanner(
+        `Challenge: unlock Stage ${activeChallenge.stageId} to beat ${activeChallenge.targetScore.toLocaleString()} pts`,
+        'info'
+      );
+    }
+  }
 }
 
 void bootstrap();
